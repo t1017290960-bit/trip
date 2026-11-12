@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>北海道札幌・小樽 冬雪漫遊隨身手冊 (含實時預算)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-cyan-500 selection:text-white">
+
+  <!-- 頂部導航列 -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="text-2xl">❄️</span>
+        <div>
+          <h1 class="text-base font-bold text-white tracking-wide">北海道冬雪聖誕漫遊</h1>
+          <p class="text-[11px] text-cyan-300 font-medium">12/22 – 12/27 札幌・小樽行程 ＆ 實時預算</p>
+        </div>
+      </div>
+      
+      <!-- 貨幣切換與即時匯率狀態 -->
+      <div class="flex items-center space-x-2">
+        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-xs">
+          <button onclick="setCurrency('HKD')" id="curr-HKD" class="px-2 py-1 rounded font-bold transition bg-cyan-600 text-white">HKD</button>
+          <button onclick="setCurrency('TWD')" id="curr-TWD" class="px-2 py-1 rounded font-medium text-slate-400 hover:text-white transition">TWD</button>
+          <button onclick="setCurrency('USD')" id="curr-USD" class="px-2 py-1 rounded font-medium text-slate-400 hover:text-white transition">USD</button>
+        </div>
+        <button onclick="fetchLiveRates()" title="點擊強制更新實時匯率" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-700 text-xs transition">
+          <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 實時匯率與總花費即時跑馬看板 -->
+    <div class="bg-slate-950/80 border-t border-b border-slate-800/80 px-4 py-1.5 text-[11px] flex flex-wrap items-center justify-between text-slate-400 gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="inline-flex items-center gap-1 text-emerald-400 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          實時匯率: 100 JPY ≈ <span id="rateSummary" class="font-mono font-bold text-white">5.10 HKD</span>
+        </span>
+        <span id="rateUpdateTime" class="text-slate-500 hidden sm:inline text-[10px]"></span>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span>行程預估: <strong id="totalEstBudget" class="font-mono text-cyan-300 font-bold">¥0</strong></span>
+        <span>實際已記帳: <strong id="topActualExpense" class="font-mono text-amber-400 font-bold">¥0</strong></span>
+      </div>
+    </div>
+
+    <!-- 導航分頁 -->
+    <div class="max-w-4xl mx-auto px-2 flex space-x-1 overflow-x-auto hide-scrollbar border-t border-slate-800/60 py-1.5 text-sm">
+      <button onclick="switchTab('itinerary')" id="tab-itinerary" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-white bg-cyan-600 transition flex items-center space-x-1.5 shrink-0">
+        <i class="fa-solid fa-calendar-days text-xs"></i>
+        <span>6日行程與費用</span>
+      </button>
+      <button onclick="switchTab('otaru')" id="tab-otaru" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition flex items-center space-x-1.5 shrink-0">
+        <i class="fa-solid fa-snowflake text-xs"></i>
+        <span>小樽交通專頁</span>
+      </button>
+      <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition flex items-center space-x-1.5 shrink-0">
+        <i class="fa-solid fa-mitten text-xs"></i>
+        <span>防滑裝備清單</span>
+      </button>
+      <button onclick="switchTab('calculator')" id="tab-calculator" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition flex items-center space-x-1.5 shrink-0">
+        <i class="fa-solid fa-calculator text-xs"></i>
+        <span>即時換算與記帳</span>
+      </button>
+      <button onclick="switchTab('tips')" id="tab-tips" class="tab-btn px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition flex items-center space-x-1.5 shrink-0">
+        <i class="fa-solid fa-circle-info text-xs"></i>
+        <span>雪季須知</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-6">
+
+    <!-- 1. 每日行程 (ITINERARY) -->
+    <section id="panel-itinerary" class="space-y-4">
+      <!-- 快速日期切換 -->
+      <div class="flex items-center space-x-2 overflow-x-auto hide-scrollbar pb-1">
+        <button onclick="filterDay(1)" id="daybtn-1" class="day-filter px-3 py-1.5 rounded-full text-xs font-bold bg-cyan-500 text-slate-950 shrink-0">D1 12/22</button>
+        <button onclick="filterDay(2)" id="daybtn-2" class="day-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0 hover:bg-slate-700">D2 12/23</button>
+        <button onclick="filterDay(3)" id="daybtn-3" class="day-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0 hover:bg-slate-700">D3 12/24平安夜</button>
+        <button onclick="filterDay(4)" id="daybtn-4" class="day-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0 hover:bg-slate-700">D4 12/25聖誕</button>
+        <button onclick="filterDay(5)" id="daybtn-5" class="day-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0 hover:bg-slate-700">D5 12/26</button>
+        <button onclick="filterDay(6)" id="daybtn-6" class="day-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0 hover:bg-slate-700">D6 12/27</button>
+        <button onclick="filterDay('all')" id="daybtn-all" class="day-filter px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 shrink-0 hover:bg-slate-700">全部顯示</button>
+      </div>
+
+      <!-- 行程清單動態注入容器 -->
+      <div id="itineraryContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- 2. 小樽特別行程專區 (OTARU) -->
+    <section id="panel-otaru" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-blue-900 to-indigo-950 border border-blue-800/80 rounded-2xl p-5 shadow-lg relative overflow-hidden">
+        <div class="relative z-10">
+          <span class="inline-block px-2.5 py-0.5 bg-blue-500/20 text-blue-300 text-xs font-semibold rounded mb-2 border border-blue-400/30">12/24 平安夜重點行程</span>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <span>小樽浪漫冬雪漫步攻略</span>
+          </h2>
+          <p class="text-xs text-blue-200 mt-1">「順著下坡輕鬆走、海景車窗不要錯過」的實戰路線指南。</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
+        <h3 class="font-bold text-sm text-cyan-300 flex items-center gap-2">
+          <i class="fa-solid fa-train"></i> 關鍵交通與預算提示
+        </h3>
+        <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside leading-relaxed">
+          <li><strong>去程選位訣竅：</strong>從札幌往小樽搭乘 JR 函館本線（單程 ¥750），務必選坐<strong>車廂右側靠窗</strong>！過錢函站後有長達數公里的日本海雪浪海景。</li>
+          <li><strong>下車車站首選：</strong>強烈建議在 <strong class="text-amber-300">「南小樽站 (Minami-Otaru)」</strong> 下車，先逛童話十字路口、甜品街，一路緩緩下坡步行至小樽運河，最後在小樽站搭車回札幌，省力不走回頭路！</li>
+          <li><strong>小樽預估單人花費：</strong>交通來回 ¥1,500 + 甜點下午茶 ¥1,600 + 午餐壽司/炸雞 ¥2,500 ~ ¥4,000 + 紀念品約 ¥3,000。</li>
+        </ul>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">🕰️</span>
+            <h4 class="font-bold text-sm text-white">童話十字路口 ＆ 音樂盒堂</h4>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            門口的蒸氣鐘每隔15分鐘噴氣報時。館內挑高三層木造建築，收藏數萬種精緻八音盒（門票免費，八音盒約 ¥2,000 ~ ¥8,000）。
+          </p>
+        </div>
+
+        <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">🍰</span>
+            <h4 class="font-bold text-sm text-white">堺町通甜點一級戰區</h4>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            <strong>LeTAO 總店</strong>（必吃雙層起司蛋糕雙味拼盤約 ¥1,500）、<strong>六花亭</strong>（葡萄奶油夾心餅）、<strong>北菓樓</strong>（夢不思議巨型泡芙 ¥200）。
+          </p>
+        </div>
+
+        <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">🕯️</span>
+            <h4 class="font-bold text-sm text-white">小樽運河（黃昏點燈）</h4>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            傍晚16:30左右天色變藍，煤氣路燈點亮。紅磚石造倉庫倒映在未結冰的運河水中，積雪覆蓋如夢如幻（免費參觀拍照）。
+          </p>
+        </div>
+
+        <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-xl">🍗</span>
+            <h4 class="font-bold text-sm text-white">午晚餐美食推薦</h4>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            「政壽司」或「魚真」握壽司特上套餐約 ¥3,500 ~ ¥5,000；在地名店「若雞時代 Naruto」招牌炸半雞定食約 ¥1,300。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 防滑裝備與打包清單 (PACKING) -->
+    <section id="panel-packing" class="hidden space-y-4">
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-cyan-400"></i>
+            <span>冬雪防滑＆洋蔥式穿搭清單</span>
+          </h2>
+          <span id="packingCount" class="text-xs text-slate-400">已準備 0/0</span>
+        </div>
+        <p class="text-xs text-slate-300 mb-4">勾選項目會自動保存在隨身手冊中，重開也能保留進度。</p>
+        
+        <div id="packingListContainer" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-amber-950/40 border border-amber-800/50 rounded-xl p-4 text-xs text-amber-200 leading-relaxed space-y-2">
+        <div class="font-bold flex items-center gap-1.5 text-amber-300">
+          <i class="fa-solid fa-triangle-exclamation"></i> 企鵝步法防跌倒技巧
+        </div>
+        <p>1. <strong>全腳掌著地：</strong>重心微向前傾，切忌腳跟先著地，步幅要小。</p>
+        <p>2. <strong>防範「黑冰 (Black Ice)」：</strong>看似乾爽柏油路的透明冰層最滑！斑馬線白線、地下鐵出入口、斜坡要特別小心。</p>
+        <p>3. <strong>簡易雪爪：</strong>若靴子鞋底紋路不深，抵達札幌第一天可在便利店（Seicomart / 7-11）或狸小路藥妝店購買隨身套入式冰爪（約 1,000 日圓）。</p>
+      </div>
+    </section>
+
+    <!-- 4. 匯率換算與記帳工具 (CALCULATOR) -->
+    <section id="panel-calculator" class="hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 實時匯率換算機 -->
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-coins text-amber-400"></i> 實時匯率計算機
+            </h3>
+            <button onclick="fetchLiveRates()" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-medium">
+              <i class="fa-solid fa-rotate text-[10px]"></i> 刷新最新匯率
+            </button>
+          </div>
+          
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">日圓金額 (JPY ¥)</label>
+            <div class="relative">
+              <input type="number" id="inputJpy" value="10000" oninput="calculateCurrency()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono text-lg focus:border-cyan-500 focus:outline-none">
+              <span class="absolute right-3 top-2.5 text-slate-500 text-xs">JPY</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/50">
+              <span class="text-slate-400 block text-[11px]">港幣 (HKD)</span>
+              <span id="resHkd" class="font-mono text-sm font-bold text-cyan-400">約 $510.0</span>
+              <span id="rateHkdLabel" class="text-[9px] text-slate-500 block">匯率: 0.051</span>
+            </div>
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/50">
+              <span class="text-slate-400 block text-[11px]">新台幣 (TWD)</span>
+              <span id="resTwd" class="font-mono text-sm font-bold text-cyan-400">約 $2,100</span>
+              <span id="rateTwdLabel" class="text-[9px] text-slate-500 block">匯率: 0.210</span>
+            </div>
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-slate-700/50">
+              <span class="text-slate-400 block text-[11px]">美元 (USD)</span>
+              <span id="resUsd" class="font-mono text-sm font-bold text-cyan-400">約 $65.4</span>
+              <span id="rateUsdLabel" class="text-[9px] text-slate-500 block">匯率: 0.0065</span>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500 italic text-center">* 匯率數據由開放即時匯率 API 提供，支援離線平滑過渡。</p>
+        </div>
+
+        <!-- 隨身記帳小工具 -->
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-cyan-400"></i> 實際花費記帳
+            </h3>
+            <span id="totalExpense" class="text-xs font-mono text-amber-400 font-bold">總計: ¥0</span>
+          </div>
+
+          <div class="flex gap-2 mb-3">
+            <input type="text" id="expenseTitle" placeholder="項目（如：烤羊肉、JR票）" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+            <input type="number" id="expenseAmount" placeholder="¥日圓" class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono">
+            <button onclick="addExpense()" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">記錄</button>
+          </div>
+
+          <div id="expenseList" class="flex-1 overflow-y-auto max-h-48 space-y-1.5 text-xs">
+            <p class="text-slate-500 text-center py-4">尚無記帳紀錄</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 雪季須知 (TIPS) -->
+    <section id="panel-tips" class="hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
+          <h3 class="font-bold text-sm text-cyan-300 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-temperature-arrow-down"></i> 氣溫與室內外溫差
+          </h3>
+          <p class="text-xs text-slate-300 leading-relaxed mb-2">
+            12月下旬札幌平均氣溫約 <strong>-5℃ 至 1℃</strong>。但餐廳、百貨與電車內暖氣常開至 <strong>20℃~23℃</strong>。
+          </p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            <strong>千萬不要穿厚重的貼身高領毛衣</strong>，否則室內會悶熱流汗，出門受風極易感冒。務必以外套防風保暖、內層好穿脫的開衫或衛衣為主。
+          </p>
+        </div>
+
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
+          <h3 class="font-bold text-sm text-cyan-300 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-battery-quarter"></i> 手機防低溫關機
+          </h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            低溫下智慧型手機電池電量消耗極快，甚至會突然自動關機。請在口袋備妥<strong>暖手包</strong>與手機放在同一口袋保溫，並隨身攜帶<strong>行動電源</strong>。
+          </p>
+        </div>
+
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
+          <h3 class="font-bold text-sm text-amber-300 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved"></i> 緊急求助電話
+          </h3>
+          <ul class="text-xs text-slate-300 space-y-1.5 font-mono">
+            <li>🚨 警察報案：<strong>110</strong></li>
+            <li>🚑 救護車/火警：<strong>119</strong></li>
+            <li>🌐 日本觀光局 (JNTO) 24小時多語言求助熱線：<br><span class="text-cyan-400">050-3816-2720</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
+          <h3 class="font-bold text-sm text-cyan-300 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-plane-departure"></i> 機場提早準備
+          </h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            12/27 週日是日本年末返鄉人潮高峰起點。新千歲機場國內線/國際線人潮極多，加上伴手禮區與拉麵街規模龐大，建議<strong>起飛前 3.5 至 4 小時</strong>抵達機場。
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center py-4 border-t border-slate-800/80 text-[11px] text-slate-500">
+    北海道札幌・小樽冬雪漫遊指南 ❄️ 實時預算與匯率已同步
+  </footer>
+
+  <script>
+    // 預設匯率 (JPY基準)，若連網即時更新
+    let liveRates = {
+      HKD: 0.0510,
+      TWD: 0.2100,
+      USD: 0.0065
+    };
+    let currentCurrency = 'HKD';
+
+    // 完整 6 天行程數據，含精準 JPY 估價
+    const itineraryData = [
+      {
+        day: 1,
+        date: "12/22 (週二)",
+        theme: "抵達雪國 ＆ 大通公園聖誕夜市",
+        spots: [
+          { id: "d1-1", time: "14:00", title: "抵達新千歲 (CTS) ＆ JR 快速 Airport 號", desc: "入境後前往 B1F 搭乘 JR 快速 Airport 號前往札幌站。單程自由席 ¥1,990（指定席額外 +¥840）。", type: "traffic", costJpy: 1990 },
+          { id: "d1-2", time: "17:00", title: "大通公園：白色燈樹節 ＆ 慕尼黑聖誕市集", desc: "免費漫步賞雪景燈飾！市集品嚐德國熱紅酒 (Glühwein 約 ¥700) 與現烤香腸 (約 ¥900)。", type: "view", costJpy: 1600 },
+          { id: "d1-3", time: "19:30", title: "薄野成吉思汗烤羊肉（達摩 Daruma）", desc: "炭火鐵鍋烤澳洲/北海道新鮮鮮嫩羊肉、大蔥與洋蔥，搭配北海道限定生啤酒。", type: "food", costJpy: 4000 },
+          { id: "d1-4", time: "21:30", title: "狸小路商店街漫步 ＆ Nikka 招牌打卡", desc: "薄野地標打卡免費，便利店或藥妝店添購暖手包、防滑鞋爪或宵夜布丁飲品。", type: "shop", costJpy: 1200 }
+        ]
+      },
+      {
+        day: 2,
+        date: "12/23 (週三)",
+        theme: "海鮮朝市・北海道神宮・三大夜景藻岩山",
+        spots: [
+          { id: "d2-1", time: "08:30", title: "二條市場豪華海鮮丼", desc: "品嚐早晨直送海膽、鮭魚卵三色丼，鮮甜回甘，暖身熱毛蟹味噌湯。", type: "food", costJpy: 3800 },
+          { id: "d2-2", time: "10:30", title: "北海道神宮參拜 ＆ 森林雪景", desc: "參拜免費。六花亭神宮茶屋品嚐限定「判官餅」烤麻糬 (約 ¥130)，購買開運雪守。", type: "view", costJpy: 1000 },
+          { id: "d2-3", time: "13:30", title: "白色戀人觀光工廠 (Shiroi Koibito Park)", desc: "歐風積雪莊園拍照絕美。工廠參觀門票 ¥800，咖啡廳享用熱可可與聖代約 ¥800。", type: "view", costJpy: 1600 },
+          { id: "d2-4", time: "16:30", title: "藻岩山展望台：日本新三大夜景", desc: "搭乘兩段式高空索道纜車 (Ropeway + Mini Cable Car) 來回全票 ¥2,100，俯瞰璀璨銀白城市。", type: "view", costJpy: 2100 },
+          { id: "d2-5", time: "19:30", title: "元祖拉麵橫丁濃郁味噌拉麵", desc: "老店品嚐奶油玉米厚切叉燒味噌拉麵，大口喝湯熱氣騰騰。", type: "food", costJpy: 1300 }
+        ]
+      },
+      {
+        day: 3,
+        date: "12/24 (週四平安夜)",
+        theme: "小樽一日漫遊：浪漫運河 ＆ 甜點工坊",
+        spots: [
+          { id: "d3-1", time: "09:00", title: "JR 函館本線往返小樽（右側靠海車窗）", desc: "札幌至南小樽單程 ¥750，來回共計 ¥1,500。建議去程坐右側看雪白海岸線。", type: "traffic", costJpy: 1500 },
+          { id: "d3-2", time: "10:00", title: "童話十字路口 ＆ 小樽音樂盒堂", desc: "免費參觀古董音樂盒與蒸汽鐘。可選購精緻手工八音盒做聖誕禮物。", type: "view", costJpy: 2500 },
+          { id: "d3-3", time: "12:00", title: "堺町通甜點巡禮（LeTAO / 北菓樓 / 六花亭）", desc: "LeTAO 本店雙層乳酪蛋糕套餐約 ¥1,500；北菓樓夢不思議大泡芙 ¥200。", type: "food", costJpy: 1700 },
+          { id: "d3-4", time: "13:30", title: "小樽握壽司（政壽司/魚真）或 若雞時代炸半雞", desc: "小樽港口直送頂級握壽司套餐（約 ¥4,000）或香酥爆汁炸半雞套餐（約 ¥1,300）。", type: "food", costJpy: 3800 },
+          { id: "d3-5", time: "16:30", title: "小樽運河黃昏煤氣燈點亮", desc: "免費漫步運河河畔。平安夜石造倉庫覆雪與倒影最浪漫，沿運河一路散步回小樽站搭車。", type: "view", costJpy: 500 }
+        ]
+      },
+      {
+        day: 4,
+        date: "12/25 (週五聖誕節)",
+        theme: "定山溪雪見溫泉 或 瀧野鈴蘭雪上活動",
+        spots: [
+          { id: "d4-1", time: "10:00", title: "定山溪雪見溫泉日歸（或瀧野公園滑雪胎）", desc: "定山溪河童號巴士+溫泉套票約 ¥2,600；或瀧野鈴蘭丘陵公園門票 ¥450（免費滑雪胎）。", type: "view", costJpy: 2600 },
+          { id: "d4-2", time: "13:00", title: "溫泉街蕎麥麵午餐 或 公園輕食", desc: "熱騰騰天婦羅蕎麥麵或日式定食套餐。", type: "food", costJpy: 1500 },
+          { id: "d4-3", time: "18:00", title: "聖誕奢華螃蟹饗宴（三大蟹放題 / 蟹本家）", desc: "聖誕重頭戲！品嚐肥美帝王蟹腿刺身、烤松葉蟹、蟹膏甲羅燒與蟹肉涮涮鍋。", type: "food", costJpy: 13000 }
+        ]
+      },
+      {
+        day: 5,
+        date: "12/26 (週六)",
+        theme: "莫耶來沼雪原 ＆ 札幌年末採購",
+        spots: [
+          { id: "d5-1", time: "10:00", title: "莫耶來沼公園 (Moerenuma Park)", desc: "野口勇雕塑公園，廣袤白雪原野與玻璃金字塔「HIDAMARI」，園區免費（巴士往返約 ¥800）。", type: "view", costJpy: 800 },
+          { id: "d5-2", time: "13:30", title: "北海道人氣湯咖哩（Suage+ 或 GARAKU）", desc: "焦香知床雞腿與炸季節時蔬，搭配香濃香料咖哩湯，暖心又開胃。", type: "food", costJpy: 1800 },
+          { id: "d5-3", time: "15:30", title: "札幌站前百貨商圈採購 (Stellar Place / 大丸)", desc: "冬季折扣季選購日系服飾、雜貨或電器，下午茶咖啡小憩。", type: "shop", costJpy: 2500 },
+          { id: "d5-4", time: "20:30", title: "狸小路 MEGA 唐吉訶德免稅伴手禮補貨", desc: "最後一晚集中採購藥妝、面膜、北海道特色零食。", type: "shop", costJpy: 4000 }
+        ]
+      },
+      {
+        day: 6,
+        date: "12/27 (週日)",
+        theme: "新千歲機場最後巡禮 ＆ 溫暖返程",
+        spots: [
+          { id: "d6-1", time: "10:30", title: "JR 快速 Airport 前往新千歲機場", desc: "札幌站至機場單程 ¥1,990，建議起飛前 3.5~4 小時抵達應對年末返鄉人潮。", type: "traffic", costJpy: 1990 },
+          { id: "d6-2", time: "11:30", title: "機場北海道拉麵道場（一幻蝦湯拉麵）", desc: "招牌濃郁蝦頭高湯拉麵配半熟糖心蛋與叉燒，排隊名店必吃。", type: "food", costJpy: 1200 },
+          { id: "d6-3", time: "12:45", title: "機場免稅伴手禮最後大掃貨", desc: "Royce'生巧克力、薯條三兄弟、六花亭葡萄奶油夾心、限定白色雷神巧克力。", type: "shop", costJpy: 5000 },
+          { id: "d6-4", time: "15:00", title: "辦理登機出境 ＆ 返航", desc: "平安登機，結束豐富浪漫的北海道聖誕冬雪之旅！", type: "traffic", costJpy: 0 }
+        ]
+      }
+    ];
+
+    const defaultPackingList = [
+      { id: "p1", title: "防水抓地高筒雪靴（或深紋路防滑健行鞋）", cat: "wear" },
+      { id: "p2", title: "套入式簡易冰爪（便利店或藥妝店約 ¥1,000）", cat: "wear" },
+      { id: "p3", title: "防風防水連帽羽絨外套（外層保暖主力）", cat: "wear" },
+      { id: "p4", title: "發熱保暖衣物（洋蔥式穿法，避免過厚毛衣）", cat: "wear" },
+      { id: "p5", title: "防潑水保暖手套（可觸控螢幕款更佳）", cat: "wear" },
+      { id: "p6", title: "毛帽 ＆ 脖圍（覆蓋耳朵是防風抗凍關鍵）", cat: "wear" },
+      { id: "p7", title: "暖手包 / 暖暖包（隨身帶 2~3 包，手機保溫）", cat: "gear" },
+      { id: "p8", title: "大容量行動電源（低溫手機電池衰退快）", cat: "gear" },
+      { id: "p9", title: "護唇膏 ＆ 高保濕乳液（雪地乾冷容易乾裂）", cat: "gear" },
+      { id: "p10", title: "太陽眼鏡（雪地陽光反射刺眼雪盲預防）", cat: "gear" },
+      { id: "p11", title: "個人常備藥物（感冒、胃腸、止痛藥）", cat: "gear" },
+      { id: "p12", title: "Visit Japan Web 事前填寫截圖 QR Code", cat: "doc" }
+    ];
+
+    let visitedSpots = new Set();
+    let checkedPacking = new Set();
+    let expenses = [];
+    let currentFilterDay = 1;
+
+    // 格式化貨幣顯示
+    function formatCost(jpyAmount) {
+      if (jpyAmount === 0) return '免費 / 自由';
+      const rate = liveRates[currentCurrency] || 0.051;
+      const converted = (jpyAmount * rate).toFixed(currentCurrency === 'TWD' ? 0 : 1);
+      const symbol = currentCurrency === 'HKD' ? 'HK$' : currentCurrency === 'TWD' ? 'NT$' : '$';
+      return `¥${jpyAmount.toLocaleString()} (約 ${symbol}${Number(converted).toLocaleString()})`;
+    }
+
+    // 實時抓取匯率 API
+    async function fetchLiveRates() {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('fa-spin');
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.rates) {
+            liveRates.HKD = data.rates.HKD || liveRates.HKD;
+            liveRates.TWD = data.rates.TWD || liveRates.TWD;
+            liveRates.USD = data.rates.USD || liveRates.USD;
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            document.getElementById('rateUpdateTime').innerText = `(實時更新於 ${timeStr})`;
+          }
+        }
+      } catch (err) {
+        console.warn('Live rate API network unreachable, using fallback cache:', err);
+      } finally {
+        if (icon) icon.classList.remove('fa-spin');
+        updateRateDisplay();
+        renderItinerary();
+        calculateCurrency();
+      }
+    }
+
+    function updateRateDisplay() {
+      const rate = liveRates[currentCurrency];
+      const hundredVal = (100 * rate).toFixed(currentCurrency === 'TWD' ? 1 : 2);
+      document.getElementById('rateSummary').innerText = `${hundredVal} ${currentCurrency}`;
+      
+      document.getElementById('rateHkdLabel').innerText = `匯率: ${liveRates.HKD.toFixed(4)}`;
+      document.getElementById('rateTwdLabel').innerText = `匯率: ${liveRates.TWD.toFixed(4)}`;
+      document.getElementById('rateUsdLabel').innerText = `匯率: ${liveRates.USD.toFixed(5)}`;
+    }
+
+    function setCurrency(curr) {
+      currentCurrency = curr;
+      ['HKD', 'TWD', 'USD'].forEach(c => {
+        const btn = document.getElementById(`curr-${c}`);
+        if (c === curr) {
+          btn.className = "px-2 py-1 rounded font-bold transition bg-cyan-600 text-white";
+        } else {
+          btn.className = "px-2 py-1 rounded font-medium text-slate-400 hover:text-white transition";
+        }
+      });
+      updateRateDisplay();
+      renderItinerary();
+      calculateCurrency();
+    }
+
+    // 儲存橋接
+    async function loadStoredData() {
+      if (window.sayoStorage) {
+        try {
+          const v = await window.sayoStorage.getItem('hokkaido_visited');
+          if (v) visitedSpots = new Set(JSON.parse(v));
+          const p = await window.sayoStorage.getItem('hokkaido_packing');
+          if (p) checkedPacking = new Set(JSON.parse(p));
+          const exp = await window.sayoStorage.getItem('hokkaido_expenses');
+          if (exp) expenses = JSON.parse(exp);
+          const curr = await window.sayoStorage.getItem('hokkaido_currency');
+          if (curr) currentCurrency = curr;
+        } catch(e) {
+          console.error("Storage load error:", e);
+        }
+      }
+      setCurrency(currentCurrency);
+      renderItinerary();
+      renderPackingList();
+      renderExpenses();
+    }
+
+    async function saveVisited() {
+      if (window.sayoStorage) {
+        await window.sayoStorage.setItem('hokkaido_visited', JSON.stringify(Array.from(visitedSpots)));
+      }
+    }
+
+    async function savePacking() {
+      if (window.sayoStorage) {
+        await window.sayoStorage.setItem('hokkaido_packing', JSON.stringify(Array.from(checkedPacking)));
+      }
+    }
+
+    async function saveExpenses() {
+      if (window.sayoStorage) {
+        await window.sayoStorage.setItem('hokkaido_expenses', JSON.stringify(expenses));
+      }
+    }
+
+    // 分頁切換
+    function switchTab(tabId) {
+      ['itinerary', 'otaru', 'packing', 'calculator', 'tips'].forEach(id => {
+        const panel = document.getElementById(`panel-${id}`);
+        const btn = document.getElementById(`tab-${id}`);
+        if (id === tabId) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-cyan-600', 'text-white');
+          btn.classList.remove('text-slate-400');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-cyan-600', 'text-white');
+          btn.classList.add('text-slate-400');
+        }
+      });
+    }
+
+    // 行程過濾
+    function filterDay(day) {
+      currentFilterDay = day;
+      document.querySelectorAll('.day-filter').forEach(btn => {
+        btn.classList.remove('bg-cyan-500', 'text-slate-950');
+        btn.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      const targetBtn = document.getElementById(`daybtn-${day}`);
+      if (targetBtn) {
+        targetBtn.classList.remove('bg-slate-800', 'text-slate-300');
+        targetBtn.classList.add('bg-cyan-500', 'text-slate-950');
+      }
+      renderItinerary();
+    }
+
+    function toggleVisit(id) {
+      if (visitedSpots.has(id)) {
+        visitedSpots.delete(id);
+      } else {
+        visitedSpots.add(id);
+      }
+      saveVisited();
+      renderItinerary();
+    }
+
+    function getTypeIcon(type) {
+      switch(type) {
+        case 'food': return '<span class="text-amber-400"><i class="fa-solid fa-utensils"></i> 美食</span>';
+        case 'view': return '<span class="text-cyan-400"><i class="fa-solid fa-camera"></i> 景點</span>';
+        case 'traffic': return '<span class="text-blue-400"><i class="fa-solid fa-train"></i> 交通</span>';
+        case 'shop': return '<span class="text-purple-400"><i class="fa-solid fa-bag-shopping"></i> 購物</span>';
+        default: return '<span class="text-slate-400"><i class="fa-solid fa-location-dot"></i></span>';
+      }
+    }
+
+    function renderItinerary() {
+      const container = document.getElementById('itineraryContainer');
+      const filtered = currentFilterDay === 'all' 
+        ? itineraryData 
+        : itineraryData.filter(d => d.day === Number(currentFilterDay));
+
+      // 計算全行程預估總額
+      let overallEstJpy = 0;
+      itineraryData.forEach(d => {
+        d.spots.forEach(s => overallEstJpy += (s.costJpy || 0));
+      });
+      const rate = liveRates[currentCurrency] || 0.051;
+      const convertedTotal = (overallEstJpy * rate).toFixed(currentCurrency === 'TWD' ? 0 : 0);
+      const symbol = currentCurrency === 'HKD' ? 'HK$' : currentCurrency === 'TWD' ? 'NT$' : '$';
+      document.getElementById('totalEstBudget').innerText = `¥${overallEstJpy.toLocaleString()} (約 ${symbol}${Number(convertedTotal).toLocaleString()})`;
+
+      container.innerHTML = filtered.map(dayGroup => {
+        let dayTotalJpy = 0;
+        dayGroup.spots.forEach(s => dayTotalJpy += (s.costJpy || 0));
+        const dayConverted = (dayTotalJpy * rate).toFixed(currentCurrency === 'TWD' ? 0 : 0);
+
+        return `
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl overflow-hidden shadow">
+            <!-- 每日標題頭與當日預估總額 -->
+            <div class="bg-slate-800 px-4 py-3 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-xs font-bold border border-cyan-500/30">Day ${dayGroup.day}</span>
+                <span class="text-sm font-bold text-white">${dayGroup.date}</span>
+                <span class="text-xs text-slate-400 font-medium hidden sm:inline">| ${dayGroup.theme}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400">當日預估: </span>
+                <span class="text-xs font-mono font-bold text-amber-300">¥${dayTotalJpy.toLocaleString()}</span>
+                <span class="text-[10px] text-cyan-300 font-mono font-medium">(約 ${symbol}${Number(dayConverted).toLocaleString()})</span>
+              </div>
+            </div>
+
+            <!-- 景點活動列表 -->
+            <div class="p-4 space-y-3">
+              ${dayGroup.spots.map(s => {
+                const isDone = visitedSpots.has(s.id);
+                return `
+                  <div class="p-3 rounded-xl border transition ${isDone ? 'bg-slate-900/60 border-slate-800 opacity-60' : 'bg-slate-900 border-slate-700/70 hover:border-slate-600'}">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="flex items-start gap-2.5 flex-1">
+                        <button onclick="toggleVisit('${s.id}')" class="mt-0.5 text-base transition ${isDone ? 'text-cyan-400' : 'text-slate-500 hover:text-cyan-400'}">
+                          <i class="fa-${isDone ? 'solid fa-circle-check' : 'regular fa-circle'}"></i>
+                        </button>
+                        <div class="space-y-1 flex-1">
+                          <div class="flex items-center flex-wrap justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2">
+                              <span class="font-mono text-slate-400 font-medium">${s.time}</span>
+                              ${getTypeIcon(s.type)}
+                              <span class="font-bold text-sm ${isDone ? 'line-through text-slate-400' : 'text-white'}">${s.title}</span>
+                            </div>
+                            <!-- 實時預算標籤 -->
+                            <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[11px] font-bold border border-slate-700">
+                              <i class="fa-solid fa-tag text-[9px] mr-1 text-slate-400"></i>${formatCost(s.costJpy)}
+                            </span>
+                          </div>
+                          <p class="text-xs text-slate-300 leading-relaxed">${s.desc}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 打包清單渲染
+    function togglePacking(id) {
+      if (checkedPacking.has(id)) {
+        checkedPacking.delete(id);
+      } else {
+        checkedPacking.add(id);
+      }
+      savePacking();
+      renderPackingList();
+    }
+
+    function renderPackingList() {
+      const container = document.getElementById('packingListContainer');
+      const total = defaultPackingList.length;
+      const done = checkedPacking.size;
+      document.getElementById('packingCount').innerText = `已準備 ${done}/${total}`;
+
+      container.innerHTML = defaultPackingList.map(item => {
+        const isChecked = checkedPacking.has(item.id);
+        return `
+          <div onclick="togglePacking('${item.id}')" class="flex items-center justify-between p-3 rounded-xl border cursor-pointer transition ${isChecked ? 'bg-cyan-950/20 border-cyan-800/40 text-slate-400' : 'bg-slate-900 border-slate-700/70 text-slate-200 hover:border-slate-600'}">
+            <div class="flex items-center gap-3">
+              <span class="${isChecked ? 'text-cyan-400' : 'text-slate-500'} text-base">
+                <i class="fa-${isChecked ? 'solid fa-square-check' : 'regular fa-square'}"></i>
+              </span>
+              <span class="text-xs font-medium ${isChecked ? 'line-through' : ''}">${item.title}</span>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+              ${item.cat === 'wear' ? '穿著' : item.cat === 'gear' ? '隨身裝備' : '證件文件'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 匯率即時計算
+    function calculateCurrency() {
+      const jpy = parseFloat(document.getElementById('inputJpy').value) || 0;
+      document.getElementById('resHkd').innerText = `約 HK$ ${(jpy * liveRates.HKD).toFixed(1)}`;
+      document.getElementById('resTwd').innerText = `約 NT$ ${Math.round(jpy * liveRates.TWD).toLocaleString()}`;
+      document.getElementById('resUsd').innerText = `約 $ ${(jpy * liveRates.USD).toFixed(2)}`;
+    }
+
+    // 記帳小功能
+    async function addExpense() {
+      const titleInput = document.getElementById('expenseTitle');
+      const amountInput = document.getElementById('expenseAmount');
+      const title = titleInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+
+      if (!title || isNaN(amount) || amount <= 0) return;
+
+      expenses.unshift({
+        id: Date.now().toString(),
+        title,
+        amount,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      titleInput.value = '';
+      amountInput.value = '';
+      await saveExpenses();
+      renderExpenses();
+    }
+
+    async function deleteExpense(id) {
+      expenses = expenses.filter(e => e.id !== id);
+      await saveExpenses();
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const container = document.getElementById('expenseList');
+      let total = 0;
+      expenses.forEach(e => total += e.amount);
+      
+      const rate = liveRates[currentCurrency] || 0.051;
+      const converted = (total * rate).toFixed(currentCurrency === 'TWD' ? 0 : 1);
+      const symbol = currentCurrency === 'HKD' ? 'HK$' : currentCurrency === 'TWD' ? 'NT$' : '$';
+
+      document.getElementById('totalExpense').innerText = `總計: ¥${total.toLocaleString()} (${symbol}${Number(converted).toLocaleString()})`;
+      document.getElementById('topActualExpense').innerText = `¥${total.toLocaleString()}`;
+
+      if (expenses.length === 0) {
+        container.innerHTML = '<p class="text-slate-500 text-center py-4">尚無記帳紀錄</p>';
+        return;
+      }
+
+      container.innerHTML = expenses.map(e => `
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800">
+          <div>
+            <span class="font-medium text-slate-200">${e.title}</span>
+            <span class="text-[10px] text-slate-500 ml-1.5 font-mono">${e.time}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-amber-400">¥${e.amount.toLocaleString()}</span>
+            <button onclick="deleteExpense('${e.id}')" class="text-slate-500 hover:text-rose-400 transition">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 初始化啟動
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStoredData();
+      fetchLiveRates();
+    });
+  </script>
+</body>
+</html>
