@@ -145,8 +145,8 @@
         <span>小樽運河特輯</span>
       </button>
       <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#B9DAA5] flex items-center space-x-1.5 shrink-0">
-        <i class="fa-solid fa-socks"></i>
-        <span>防滑裝備手冊</span>
+        <i class="fa-solid fa-clipboard-check text-[#55764A]"></i>
+        <span>🧳 旅遊必備清單</span>
       </button>
       <button onclick="switchTab('calculator')" id="tab-calculator" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#F6D27A] flex items-center space-x-1.5 shrink-0">
         <i class="fa-solid fa-calculator"></i>
@@ -716,29 +716,94 @@
       </div>
     </section>
 
-    <!-- 3. 防滑裝備與打包清單 (PACKING) -->
+    <!-- 3. 旅遊必備清單 (PACKING APP) -->
     <section id="panel-packing" class="hidden space-y-4">
-      <div class="ink-box p-5 bg-white">
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🧦</span>
-            <h2 class="text-base font-black text-[#3E3A39]">冬雪防滑＆洋蔥式穿搭清單</h2>
+      <div class="ink-box p-5 bg-white space-y-4">
+        <!-- 頂部標題與總進度 -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-[2px] border-[#3E3A39]/20 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🧳</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-[#3E3A39]">北海道雙人冬雪旅遊必備清單</h2>
+              <p class="text-xs text-[#3E3A39]/70 font-bold">涵蓋雪國必備裝備、證件、3C與一週年浪漫小物，勾選自動保存</p>
+            </div>
           </div>
-          <span id="packingCount" class="ink-tag text-xs bg-[#B9DAA5] text-[#3E3A39]">已準備 0/0</span>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <span id="packingCount" class="ink-tag text-xs bg-[#B9DAA5] text-[#3E3A39]">已準備 0/0</span>
+            <button onclick="resetPackingChecks()" class="ink-tag text-[10px] bg-[#FFF3CF] hover:bg-[#F2A497] text-[#3E3A39] cursor-pointer">
+              <i class="fa-solid fa-arrows-rotate mr-1"></i>重設勾選
+            </button>
+          </div>
         </div>
-        <p class="text-xs text-[#3E3A39]/70 font-bold mb-4">點擊項目即可打勾保存，下次打開依然保留狀態。</p>
-        
+
+        <!-- 打包進度條 -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] font-black text-[#3E3A39]">
+            <span>行李準備進度</span>
+            <span id="packingPercent">0%</span>
+          </div>
+          <div class="w-full bg-[#FFFCF6] border-[2px] border-[#3E3A39] h-3.5 rounded-full overflow-hidden p-0.5">
+            <div id="packingProgressBar" class="h-full bg-[#B9DAA5] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 類別篩選膠囊按鈕 -->
+        <div class="flex items-center space-x-1.5 overflow-x-auto hide-scrollbar py-1 text-xs font-black">
+          <button onclick="setPackingFilter('all')" id="packcat-all" class="ink-btn px-2.5 py-1 bg-[#F6D27A] text-[#3E3A39] shrink-0">全部</button>
+          <button onclick="setPackingFilter('doc')" id="packcat-doc" class="ink-btn px-2.5 py-1 bg-[#FFFCF6] text-[#3E3A39] shrink-0">🪪 證件錢財</button>
+          <button onclick="setPackingFilter('wear')" id="packcat-wear" class="ink-btn px-2.5 py-1 bg-[#FFFCF6] text-[#3E3A39] shrink-0">🧥 防寒穿搭</button>
+          <button onclick="setPackingFilter('care')" id="packcat-care" class="ink-btn px-2.5 py-1 bg-[#FFFCF6] text-[#3E3A39] shrink-0">💊 醫藥護理</button>
+          <button onclick="setPackingFilter('tech')" id="packcat-tech" class="ink-btn px-2.5 py-1 bg-[#FFFCF6] text-[#3E3A39] shrink-0">📱 3C數位</button>
+          <button onclick="setPackingFilter('love')" id="packcat-love" class="ink-btn px-2.5 py-1 bg-[#FFFCF6] text-[#3E3A39] shrink-0">❤️ 一週年小物</button>
+        </div>
+
+        <!-- 自訂新增項目輸入框 -->
+        <div class="bg-[#FFF3CF] p-3 rounded-2xl border-[2px] border-[#3E3A39] space-y-2">
+          <span class="text-xs font-black text-[#3E3A39] flex items-center gap-1.5">
+            <i class="fa-solid fa-plus-circle text-[#F2A497]"></i> 自訂新增行李物品
+          </span>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="customPackTitle" placeholder="如：相機腳架、情侶圍巾、備用鞋帶" class="flex-1 min-w-[180px] bg-white border-[2px] border-[#3E3A39] rounded-xl px-3 py-1.5 text-xs font-bold text-[#3E3A39] focus:outline-none">
+            <select id="customPackCat" class="bg-white border-[2px] border-[#3E3A39] rounded-xl px-2 py-1.5 text-xs font-bold text-[#3E3A39]">
+              <option value="wear">防寒穿搭</option>
+              <option value="doc">證件錢財</option>
+              <option value="care">醫藥護理</option>
+              <option value="tech">3C數位</option>
+              <option value="love">一週年小物</option>
+            </select>
+            <button onclick="addCustomPacking()" class="ink-btn bg-[#F2A497] text-[#3E3A39] px-3.5 py-1.5 text-xs font-black shrink-0">
+              加入清單
+            </button>
+          </div>
+        </div>
+
+        <!-- 清單容器 -->
         <div id="packingListContainer" class="space-y-2"></div>
       </div>
 
-      <!-- 企鵝步法提示卡 -->
-      <div class="ink-box-sm bg-[#FFF3CF] p-4 text-xs text-[#3E3A39] font-bold space-y-2">
-        <div class="font-black flex items-center gap-1.5 text-sm text-[#3E3A39]">
-          <i class="fa-solid fa-person-walking text-[#F2A497]"></i> 雪地防滑「企鵝步」要訣
+      <!-- 隨身 vs 託運行李航空規則速查卡 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-bold text-[#3E3A39]">
+        <div class="ink-box-sm bg-[#FFFCF6] p-3.5 space-y-1.5 border-[2px] border-[#3E3A39]">
+          <div class="flex items-center gap-1.5 text-sm font-black text-[#B65F53]">
+            <i class="fa-solid fa-plane-slash"></i> 嚴禁託運！必須隨身攜帶上機：
+          </div>
+          <ul class="list-disc list-inside space-y-1 text-[#3E3A39]/90 text-[11px] leading-relaxed">
+            <li><strong>行動電源 / 鋰電池：</strong>任何備用行動電源、相機電池不可託運。</li>
+            <li><strong>暖手包（少量隨身）：</strong>隨身攜帶通常限每人 1~2 包在身，大盒未拆封暖暖包建議放託運行李。</li>
+            <li><strong>重要護照與現金：</strong>隨身小包保管，勿入託運行李。</li>
+          </ul>
         </div>
-        <p>1. <strong>全腳掌落地：</strong>重心微向前傾，切忌腳跟先著地，步伐縮短如小企鵝。</p>
-        <p>2. <strong>防範「黑冰 (Black Ice)」：</strong>看似普通潮濕柏油路的透明冰層最危險！斑馬線白線、地下鐵出入口、坡道最易滑倒。</p>
-        <p>3. <strong>簡易套入式冰爪：</strong>若靴底紋路較平，抵達第一天可在便利店（Seicomart / 7-11）或狸小路藥妝店購買隨身冰爪（約 ¥1,000）。</p>
+
+        <div class="ink-box-sm bg-[#FFFCF6] p-3.5 space-y-1.5 border-[2px] border-[#3E3A39]">
+          <div class="flex items-center gap-1.5 text-sm font-black text-[#8A681E]">
+            <i class="fa-solid fa-suitcase"></i> 嚴禁隨身！必須放託運行李：
+          </div>
+          <ul class="list-disc list-inside space-y-1 text-[#3E3A39]/90 text-[11px] leading-relaxed">
+            <li><strong>套入式金屬冰爪：</strong>因有金屬倒鉤，安檢會判定為危險品，必須託運。</li>
+            <li><strong>單瓶超過 100ml 之液體/乳液：</strong>洗頭水、大瓶保濕乳液必須託運。</li>
+            <li><strong>剪刀、修眉刀、指甲鉗：</strong>銳利隨身工具必須託運。</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -1116,23 +1181,47 @@
       }
     ];
 
+    // 完整版分類旅遊必備清單
     const defaultPackingList = [
-      { id: "p1", title: "防水抓地高筒雪靴（或深紋路防滑健行鞋）", cat: "wear" },
-      { id: "p2", title: "套入式簡易冰爪（便利店或藥妝店約 ¥1,000）", cat: "wear" },
-      { id: "p3", title: "防風防水連帽羽絨外套（外層保暖主力）", cat: "wear" },
-      { id: "p4", title: "發熱保暖衣物（洋蔥式穿法，避免過厚毛衣）", cat: "wear" },
-      { id: "p5", title: "防潑水保暖手套（可觸控螢幕款更佳）", cat: "wear" },
-      { id: "p6", title: "毛帽 ＆ 脖圍（覆蓋耳朵是防風抗凍關鍵）", cat: "wear" },
-      { id: "p7", title: "暖手包 / 暖暖包（隨身帶 2~3 包，手機保溫）", cat: "gear" },
-      { id: "p8", title: "大容量行動電源（低溫手機電池衰退快）", cat: "gear" },
-      { id: "p9", title: "護唇膏 ＆ 高保濕乳液（雪地乾冷容易乾裂）", cat: "gear" },
-      { id: "p10", title: "太陽眼鏡（雪地陽光反射刺眼雪盲預防）", cat: "gear" },
-      { id: "p11", title: "個人常備藥物（感冒、胃腸、止痛藥）", cat: "gear" },
-      { id: "p12", title: "Visit Japan Web 事前填寫截圖 QR Code", cat: "doc" }
+      // 證件錢財 (doc)
+      { id: "p-doc-1", title: "護照正本（效期需在 6 個月以上）", cat: "doc" },
+      { id: "p-doc-2", title: "Visit Japan Web 入境與海關申報 QR Code 截圖", cat: "doc" },
+      { id: "p-doc-3", title: "日幣現金（約 ¥6萬~¥10萬，老店與市集只收現金）", cat: "doc" },
+      { id: "p-doc-4", title: "海外高回饋信用卡 ＆ 已開通跨國提款之金融卡", cat: "doc" },
+      { id: "p-doc-5", title: "機票確認信 ＆ 札幌酒店入住確認單", cat: "doc" },
+
+      // 防寒穿搭 (wear)
+      { id: "p-wear-1", title: "防水抓地高筒雪靴（深齒紋，避免平底球鞋）", cat: "wear" },
+      { id: "p-wear-2", title: "套入式簡易冰爪（便利店約 ¥1,000，託運帶回）", cat: "wear" },
+      { id: "p-wear-3", title: "防風防水連帽保暖厚羽絨外套 / 大衣", cat: "wear" },
+      { id: "p-wear-4", title: "極暖發熱內搭衣褲（洋蔥式穿搭主力，2~3套）", cat: "wear" },
+      { id: "p-wear-5", title: "防潑水保暖手套（可觸控螢幕款，戶外拍照不凍手）", cat: "wear" },
+      { id: "p-wear-6", title: "遮耳毛帽 ＆ 保暖圍巾 / 脖圍（防強風灌入關鍵）", cat: "wear" },
+      { id: "p-wear-7", title: "加厚羊毛長襪（每人 3~4 雙，鞋內防凍保暖）", cat: "wear" },
+      { id: "p-wear-8", title: "室內好脫穿的開衫或衛衣（室內電車暖氣極強）", cat: "wear" },
+
+      // 醫藥護理 (care)
+      { id: "p-care-1", title: "貼式與手握式暖暖包（隨身帶 2~3 包，保溫手機）", cat: "care" },
+      { id: "p-care-2", title: "高保濕臉部乳霜 ＆ 滋潤護唇膏（雪地乾燥易脫皮）", cat: "care" },
+      { id: "p-care-3", title: "個人隨身常備藥（感冒退燒、胃腸藥、止痛藥、止瀉藥）", cat: "care" },
+      { id: "p-care-4", title: "保濕眼藥水 ＆ 晚間舒緩蒸氣眼罩", cat: "care" },
+
+      // 3C數位 (tech)
+      { id: "p-tech-1", title: "大容量行動電源（低溫手機耗電驟增，必須隨身攜帶）", cat: "tech" },
+      { id: "p-tech-2", title: "日本上網 eSIM 或 實體 SIM 卡（確認漫遊開通）", cat: "tech" },
+      { id: "p-tech-3", title: "多孔 USB 快速充電頭 ＆ 各裝置充電線", cat: "tech" },
+      { id: "p-tech-4", title: "輕便自拍腳架 / 藍牙快門（情侶雪景合照神器）", cat: "tech" },
+
+      // 一週年小物 (love)
+      { id: "p-love-1", title: "❤️ 12/25 一週年手寫真情卡片 / 秘密小禮物", cat: "love" },
+      { id: "p-love-2", title: "拍立得相機與底片（白色雪地復古氛圍留念）", cat: "love" },
+      { id: "p-love-3", title: "情侶搭配色系手套或圍巾（拍照更有儀式感）", cat: "love" }
     ];
 
     let visitedSpots = new Set();
+    let customPackingItems = [];
     let checkedPacking = new Set();
+    let currentPackingFilter = 'all';
     let expenses = [];
     let currentMapDay = 'all';
     let currentMapView = 'regional';
@@ -1389,6 +1478,8 @@
           if (v) visitedSpots = new Set(JSON.parse(v));
           const p = await window.sayoStorage.getItem('hokkaido_packing');
           if (p) checkedPacking = new Set(JSON.parse(p));
+          const cp = await window.sayoStorage.getItem('hokkaido_custom_packing');
+          if (cp) customPackingItems = JSON.parse(cp);
           const exp = await window.sayoStorage.getItem('hokkaido_expenses');
           if (exp) expenses = JSON.parse(exp);
           const curr = await window.sayoStorage.getItem('hokkaido_currency');
