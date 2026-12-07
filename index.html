@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>北海道札幌・小樽 冬雪漫遊隨身手冊 (含實時預算)</title>
+  <title>北海道札幌・小樽 冬雪漫遊隨身手冊 (本機離線記憶版 v3)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Leaflet 真實地圖樣式與腳本（靜態座標模式，無需實時GPS） -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Huninn&display=swap');
     :root {
@@ -59,6 +62,28 @@
     }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Leaflet 繪本風自訂氣泡 */
+    .leaflet-popup-content-wrapper {
+      border: 3px solid #3E3A39 !important;
+      border-radius: 16px !important;
+      box-shadow: 3px 3px 0 #3E3A39 !important;
+      background: #FFFCF6 !important;
+      font-family: 'Huninn', sans-serif !important;
+    }
+    .leaflet-popup-tip {
+      background: #3E3A39 !important;
+    }
+    .custom-pin-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #3E3A39;
+      border-radius: 9999px;
+      font-weight: 900;
+      font-size: 11px;
+      color: #3E3A39;
+      box-shadow: 2px 2px 0 #3E3A39;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#F6D27A] selection:text-[#3E3A39]">
@@ -67,7 +92,6 @@
   <header class="sticky top-0 z-50 bg-[#FFFCF6]/95 backdrop-blur-sm border-b-[3px] border-[#3E3A39]">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center space-x-2.5">
-        <!-- 手繪雪人與富士雪山小 SVG -->
         <svg class="w-9 h-9 shrink-0" viewBox="0 0 60 60" fill="none">
           <circle cx="30" cy="38" r="16" fill="#FFFFFF" stroke="#3E3A39" stroke-width="3"/>
           <circle cx="30" cy="18" r="11" fill="#FFFFFF" stroke="#3E3A39" stroke-width="3"/>
@@ -80,11 +104,14 @@
           <circle cx="30" cy="41" r="2" fill="#3E3A39"/>
         </svg>
         <div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="text-lg font-black text-[#3E3A39] tracking-wide">北海道冬雪漫遊</h1>
             <span class="ink-tag text-[10px] bg-[#F6D27A] text-[#3E3A39]">12/22 - 12/27</span>
+            <span id="localStoreBadge" class="ink-tag text-[10px] bg-[#B9DAA5] text-[#3E3A39]" title="所有勾選、記帳與匯率均自動儲存在此瀏覽器本機">
+              <i class="fa-solid fa-hard-drive mr-1"></i>本機自動保存中
+            </span>
           </div>
-          <p class="text-[11px] text-[#3E3A39]/80 font-bold">札幌・小樽浪漫行程 ＆ 實時預算</p>
+          <p class="text-[11px] text-[#3E3A39]/80 font-bold">札幌・小樽浪漫行程 ＆ 本機離線記帳預算</p>
         </div>
       </div>
       
@@ -95,7 +122,7 @@
           <button onclick="setCurrency('TWD')" id="curr-TWD" class="px-2.5 py-1 rounded-xl font-bold text-[#3E3A39]/70 hover:text-[#3E3A39] transition">TWD</button>
           <button onclick="setCurrency('USD')" id="curr-USD" class="px-2.5 py-1 rounded-xl font-bold text-[#3E3A39]/70 hover:text-[#3E3A39] transition">USD</button>
         </div>
-        <button onclick="fetchLiveRates()" title="點擊更新實時匯率" class="ink-btn p-2 bg-[#F6D27A] text-[#3E3A39] text-xs">
+        <button onclick="fetchLiveRates()" title="點擊更新實時匯率（更新後自動存於本機）" class="ink-btn p-2 bg-[#F6D27A] text-[#3E3A39] text-xs">
           <i id="refreshIcon" class="fa-solid fa-rotate-right"></i>
         </button>
       </div>
@@ -106,9 +133,9 @@
       <div class="flex items-center space-x-2">
         <span class="inline-flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-full bg-[#B9DAA5] border-[1.5px] border-[#3E3A39]"></span>
-          實時匯率: 100 JPY ≈ <span id="rateSummary" class="font-black text-[#3E3A39]">5.10 HKD</span>
+          匯率: 100 JPY ≈ <span id="rateSummary" class="font-black text-[#3E3A39]">5.10 HKD</span>
         </span>
-        <span id="rateUpdateTime" class="text-[#3E3A39]/60 hidden sm:inline text-[10px]"></span>
+        <span id="rateUpdateTime" class="text-[#3E3A39]/60 text-[10px]"></span>
       </div>
       <div class="flex items-center space-x-3 text-xs">
         <span class="inline-flex items-center gap-1">
@@ -116,13 +143,13 @@
           <span id="totalEstBudget" class="ink-tag bg-[#A8D3E6] text-[11px]">¥0</span>
         </span>
         <span class="inline-flex items-center gap-1">
-          <span>已記帳:</span>
+          <span>本機已記帳:</span>
           <span id="topActualExpense" class="ink-tag bg-[#F2A497] text-[11px]">¥0</span>
         </span>
       </div>
     </div>
 
-    <!-- 分頁導航列（純色手繪風膠囊按鈕） -->
+    <!-- 分頁導航列 -->
     <div class="max-w-4xl mx-auto px-3 flex space-x-2 overflow-x-auto hide-scrollbar py-2 text-xs font-black">
       <button onclick="switchTab('itinerary')" id="tab-itinerary" class="tab-btn ink-btn px-3 py-1.5 bg-[#F2A497] text-[#3E3A39] flex items-center space-x-1.5 shrink-0">
         <i class="fa-solid fa-calendar-check"></i>
@@ -130,7 +157,15 @@
       </button>
       <button onclick="switchTab('map')" id="tab-map" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#A8D3E6] flex items-center space-x-1.5 shrink-0">
         <i class="fa-solid fa-map-location-dot"></i>
-        <span>景點地圖</span>
+        <span>真實景點地圖</span>
+      </button>
+      <button onclick="switchTab('calculator')" id="tab-calculator" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#F6D27A] flex items-center space-x-1.5 shrink-0">
+        <i class="fa-solid fa-calculator"></i>
+        <span>匯率與本機隨手記</span>
+      </button>
+      <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#B9DAA5] flex items-center space-x-1.5 shrink-0">
+        <i class="fa-solid fa-clipboard-check text-[#55764A]"></i>
+        <span>🧳 旅遊必備清單</span>
       </button>
       <button onclick="switchTab('anniversary')" id="tab-anniversary" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#F2A497] flex items-center space-x-1.5 shrink-0">
         <i class="fa-solid fa-heart text-[#F2A497]"></i>
@@ -143,14 +178,6 @@
       <button onclick="switchTab('otaru')" id="tab-otaru" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#A8D3E6] flex items-center space-x-1.5 shrink-0">
         <i class="fa-solid fa-water"></i>
         <span>小樽運河特輯</span>
-      </button>
-      <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#B9DAA5] flex items-center space-x-1.5 shrink-0">
-        <i class="fa-solid fa-clipboard-check text-[#55764A]"></i>
-        <span>🧳 旅遊必備清單</span>
-      </button>
-      <button onclick="switchTab('calculator')" id="tab-calculator" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#F6D27A] flex items-center space-x-1.5 shrink-0">
-        <i class="fa-solid fa-calculator"></i>
-        <span>匯率與隨手記</span>
       </button>
       <button onclick="switchTab('tips')" id="tab-tips" class="tab-btn ink-btn px-3 py-1.5 bg-[#FFFCF6] text-[#3E3A39] hover:bg-[#A8D3E6] flex items-center space-x-1.5 shrink-0">
         <i class="fa-solid fa-lightbulb"></i>
@@ -331,354 +358,87 @@
       <div id="itineraryContainer" class="space-y-4"></div>
     </section>
 
-    <!-- 2. 每日景點手繪大約方位地圖 (MAP) -->
+    
+
+    <!-- 2. 真實景點地圖（靜態座標圖層・無需實時GPS） -->
     <section id="panel-map" class="hidden space-y-4">
-      <!-- 視圖切換頂部控制列（修復換行與文字重疊） -->
       <div class="ink-box p-4 bg-[#A8D3E6] space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div>
-            <div class="flex items-center gap-2">
-              <span class="ink-tag text-xs bg-[#FFFCF6]">🗺️ 北海道交通總覽</span>
-              <span class="ink-tag text-xs bg-[#F2A497]">全出發點涵蓋</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="ink-tag text-xs bg-[#FFFCF6]">🗺️ 真實街道地圖</span>
+              <span class="ink-tag text-xs bg-[#B9DAA5]">靜態精準座標・免開實時GPS</span>
             </div>
             <h2 class="text-base sm:text-lg font-black text-[#3E3A39] mt-1">
-              以南7條酒店為核心：全航線與出發點地圖
+              北海道 6 日全景點真實地圖與距離一覽
             </h2>
           </div>
 
-          <!-- 地圖模式切換（廣域全景 vs 市區街區） -->
+          <!-- 視圖切換：札幌市中心街區 vs 道央廣域全景點 -->
           <div class="flex items-center self-start sm:self-auto bg-[#FFFCF6] rounded-2xl p-1 border-[3px] border-[#3E3A39] text-xs font-black">
-            <button onclick="switchMapView('regional')" id="mapview-btn-reg" class="px-2.5 py-1 rounded-xl transition bg-[#F2A497] text-[#3E3A39]">
-              <i class="fa-solid fa-map mr-1"></i>全出發點廣域圖
+            <button onclick="focusRealMapRegion('sapporo')" id="mapview-btn-city" class="px-2.5 py-1 rounded-xl transition bg-[#F2A497] text-[#3E3A39]">
+              <i class="fa-solid fa-city mr-1"></i>札幌市中心街區
             </button>
-            <button onclick="switchMapView('city')" id="mapview-btn-city" class="px-2.5 py-1 rounded-xl transition text-[#3E3A39]/70 hover:text-[#3E3A39]">
-              <i class="fa-solid fa-city mr-1"></i>酒店周邊詳細街區
+            <button onclick="focusRealMapRegion('all')" id="mapview-btn-reg" class="px-2.5 py-1 rounded-xl transition text-[#3E3A39]/70 hover:text-[#3E3A39]">
+              <i class="fa-solid fa-map mr-1"></i>道央全區域全景
             </button>
           </div>
         </div>
 
-        <!-- 廣域日期篩選列（橫向平滑滾動，避免手機版按鈕堆疊重疊） -->
-        <div id="regionalFilterBar" class="pt-2 border-t-[2px] border-[#3E3A39]/20 space-y-1.5">
+        <!-- 日期篩選列 -->
+        <div class="pt-2 border-t-[2px] border-[#3E3A39]/20 space-y-1.5">
           <div class="flex items-center justify-between text-xs font-black text-[#3E3A39]">
-            <span>點擊快速查看各路線：</span>
-            <span class="text-[10px] text-[#3E3A39]/70 font-bold hidden sm:inline">可左右滑動選擇</span>
+            <span>篩選每日真實景點位置：</span>
+            <span class="text-[10px] text-[#3E3A39]/70 font-bold">點擊地標氣泡可看日文地址與交通</span>
           </div>
           <div class="flex items-center space-x-1.5 overflow-x-auto hide-scrollbar py-1">
             <button onclick="setMapDay('all')" id="mapbtn-all" class="ink-btn px-3 py-1.5 text-xs bg-[#F6D27A] text-[#3E3A39] shrink-0">
-              ⭐ 顯示全部出發點
+              ⭐ 全部景點 (21處)
             </button>
             <button onclick="setMapDay(1)" id="mapbtn-1" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">
-              D1 新千歲機場 ➔ 酒店
+              D1 機場・大通・薄野
             </button>
             <button onclick="setMapDay(2)" id="mapbtn-2" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">
-              D2 札幌市區景點
+              D2 二條・神宮・藻岩山
             </button>
             <button onclick="setMapDay(3)" id="mapbtn-3" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">
-              D3 小樽運河海邊
+              D3 小樽運河・堺町通
             </button>
             <button onclick="setMapDay(4)" id="mapbtn-4" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">
-              D4 定山溪雪見溫泉
+              D4 定山溪・AOAO・蟹宴
             </button>
             <button onclick="setMapDay(5)" id="mapbtn-5" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">
-              D5 富良野 ＆ 美瑛
+              D5 富良野・美瑛
             </button>
             <button onclick="setMapDay(6)" id="mapbtn-6" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">
-              D6 機場返程
+              D6 札幌站・新千歲
             </button>
           </div>
         </div>
-
         <p id="mapDayDesc" class="text-xs font-bold leading-relaxed text-[#3E3A39]/90">
-          地圖預設展開「全部出發點」：完整標示由南7條酒店前往小樽、定山溪、富良野、美瑛及新千歲機場的相對方位與行車距離。
+          已標示住宿大本營（Smile Hotel 南7條）及全部 21 個景點的真實街道座標；無需開啟實時定位，可自由縮放拖曳查看真實街區。
         </p>
       </div>
 
-      <!-- 視圖 1：道央全出發點廣域交通地圖 (SVG) -->
-      <div id="container-map-regional" class="ink-box p-3 bg-white space-y-3">
-        <!-- 路線顏色圖例說明條 -->
-        <div class="flex flex-wrap items-center gap-2 text-[11px] font-black text-[#3E3A39] bg-[#FFFCF6] p-2.5 rounded-xl border-[2px] border-[#3E3A39]">
-          <span class="text-xs">📍 路線圖例：</span>
-          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#A8D3E6] border border-[#3E3A39]"></span>西北往小樽 (38km)</span>
-          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#F6D27A] border border-[#3E3A39]"></span>西南往定山溪 (28km)</span>
-          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#B9DAA5] border border-[#3E3A39]"></span>南往新千歲 (47km)</span>
-          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#F2A497] border border-[#3E3A39]"></span>東往富良野美瑛 (115km)</span>
+      <!-- 真實地圖主容器 -->
+      <div class="ink-box p-3 bg-white space-y-3">
+        <!-- 圖例 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-black text-[#3E3A39] bg-[#FFFCF6] p-2.5 rounded-xl border-[2px] border-[#3E3A39]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span>📍 顏色圖例：</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#F2A497] border border-[#3E3A39]"></span>酒店大本營</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#F6D27A] border border-[#3E3A39]"></span>美食餐廳</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#A8D3E6] border border-[#3E3A39]"></span>觀光景點</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#B9DAA5] border border-[#3E3A39]"></span>購物/車站</span>
+          </div>
+          <span class="text-[10px] text-[#3E3A39]/70">※ 離線無網時亦可直接查閱下方座標與日文地址卡</span>
         </div>
 
-        <div class="w-full bg-[#EAF4F8] rounded-2xl border-[3px] border-[#3E3A39] p-2 relative overflow-hidden">
-          <svg id="hokkaidoSchematicSvg" class="w-full h-auto max-h-[440px]" viewBox="0 0 740 450" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- 海洋海浪與石狩灣字樣 -->
-            <path d="M40 70 Q 60 62 80 70" stroke="#A8D3E6" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M60 120 Q 80 112 100 120" stroke="#A8D3E6" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M600 350 Q 620 342 640 350" stroke="#A8D3E6" stroke-width="2.5" stroke-linecap="round"/>
-            <text x="80" y="45" font-size="11" font-weight="900" fill="#75A4B8">【 日本海 / 石狩灣 】</text>
-            <text x="580" y="390" font-size="11" font-weight="900" fill="#75A4B8">【 太平洋 】</text>
+        <!-- Leaflet 真實地圖畫布 -->
+        <div id="realLeafletMap" class="w-full h-[420px] rounded-2xl border-[3px] border-[#3E3A39] z-10 overflow-hidden bg-[#EAF4F8]"></div>
 
-            <!-- 精細北海道道央陸地輪廓 (米白厚底 + 墨灰粗邊) -->
-            <path d="M 100 310 
-                     C 60 320, 50 370, 80 400 
-                     C 130 420, 160 370, 190 340 
-                     C 210 320, 190 280, 160 270 
-                     C 130 260, 120 220, 150 180 
-                     C 170 155, 200 160, 230 170 
-                     C 255 178, 280 165, 300 140 
-                     C 320 110, 345 50, 395 50 
-                     C 435 50, 480 90, 520 110 
-                     C 570 135, 680 150, 690 190 
-                     C 680 230, 620 240, 580 260 
-                     C 540 280, 490 280, 440 290 
-                     C 410 300, 380 350, 330 340 
-                     C 280 330, 270 290, 220 290 
-                     Z" 
-                  fill="#FFFCF6" stroke="#3E3A39" stroke-width="3.5" stroke-linejoin="round"/>
-
-            <!-- 主要山脈地形手繪標註 -->
-            <!-- 手稻山 / 藻岩山 -->
-            <polygon points="220,250 235,225 250,250" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2"/>
-            <polygon points="232,233 235,225 238,233" fill="#FFFCF6"/>
-            <!-- 十勝岳群峰 (富良野美瑛背景) -->
-            <polygon points="520,160 545,120 570,160" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2.5"/>
-            <polygon points="538,132 545,120 552,132" fill="#FFFCF6"/>
-            <polygon points="560,170 580,135 600,170" fill="#B9DAA5" stroke="#3E3A39" stroke-width="2"/>
-
-            <!-- 5大出發點交通連線（全景時同時清晰展示！） -->
-            <!-- 路線 1: 機場 ➔ 札幌酒店 (南向千歲線) -->
-            <path id="route-line-cts" d="M 365 320 Q 330 275 295 235" stroke="#B9DAA5" stroke-width="4.5" stroke-dasharray="6 4" fill="none"/>
-            
-            <!-- 路線 2: 札幌酒店 ➔ 小樽 (西北向沿海線) -->
-            <path id="route-line-otaru" d="M 295 235 Q 245 208 200 208" stroke="#A8D3E6" stroke-width="4.5" stroke-dasharray="6 4" fill="none"/>
-            
-            <!-- 路線 3: 札幌酒店 ➔ 定山溪 (西南向雪谷線) -->
-            <path id="route-line-jozankei" d="M 295 235 Q 268 260 245 285" stroke="#F6D27A" stroke-width="4.5" stroke-dasharray="6 4" fill="none"/>
-            
-            <!-- 路線 4: 札幌酒店 ➔ 富良野 (東向內陸線) -->
-            <path id="route-line-furano" d="M 295 235 Q 380 190 480 215" stroke="#F2A497" stroke-width="4.5" stroke-dasharray="6 4" fill="none"/>
-            
-            <!-- 路線 5: 富良野 ➔ 美瑛 (東北向景觀線) -->
-            <path id="route-line-biei" d="M 480 215 Q 505 185 530 160" stroke="#F2A497" stroke-width="4" stroke-dasharray="5 4" fill="none"/>
-
-            <!-- 各出發點地標氣泡（全部清楚分佈） -->
-
-            <!-- 1. 小樽 (Otaru) -->
-            <g id="pin-otaru" class="cursor-pointer" onclick="setMapDay(3)">
-              <circle cx="200" cy="208" r="11" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/>
-              <circle cx="200" cy="208" r="4" fill="#3E3A39"/>
-              <rect x="120" y="170" width="85" height="28" rx="8" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.2"/>
-              <text x="162" y="188" font-size="12" font-weight="900" fill="#3E3A39" text-anchor="middle">小樽 運河區</text>
-              <text x="162" y="213" font-size="9.5" font-weight="800" fill="#47788B" text-anchor="middle">JR約38分 (38km)</text>
-            </g>
-
-            <!-- 2. 札幌大本營：南7條酒店 (Central Base) -->
-            <g id="pin-sapporo" class="cursor-pointer" onclick="switchMapView('city')">
-              <!-- 大光環 -->
-              <circle cx="295" cy="235" r="18" fill="#F2A497" stroke="#3E3A39" stroke-width="3.5"/>
-              <circle cx="295" cy="235" r="7" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.5"/>
-              <!-- 突出酒店旗標 -->
-              <rect x="312" y="222" width="130" height="36" rx="10" fill="#FFF3CF" stroke="#B65F53" stroke-width="3"/>
-              <text x="377" y="239" font-size="12" font-weight="900" fill="#B65F53" text-anchor="middle">🚩 您的酒店 (大本營)</text>
-              <text x="377" y="252" font-size="9" font-weight="900" fill="#3E3A39" text-anchor="middle">中央區南7條西1丁目</text>
-            </g>
-
-            <!-- 3. 定山溪溫泉 (Jozankei) -->
-            <g id="pin-jozankei" class="cursor-pointer" onclick="setMapDay(4)">
-              <circle cx="245" cy="285" r="11" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/>
-              <circle cx="245" cy="285" r="4" fill="#3E3A39"/>
-              <rect x="160" y="285" width="85" height="28" rx="8" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.2"/>
-              <text x="202" y="303" font-size="12" font-weight="900" fill="#3E3A39" text-anchor="middle">♨️ 定山溪溫泉</text>
-              <text x="202" y="328" font-size="9.5" font-weight="800" fill="#8A681E" text-anchor="middle">巴士約60分 (28km)</text>
-            </g>
-
-            <!-- 4. 新千歲機場 (CTS) -->
-            <g id="pin-cts" class="cursor-pointer" onclick="setMapDay(1)">
-              <circle cx="365" cy="320" r="11" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3"/>
-              <circle cx="365" cy="320" r="4" fill="#3E3A39"/>
-              <rect x="382" y="310" width="95" height="28" rx="8" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.2"/>
-              <text x="429" y="328" font-size="12" font-weight="900" fill="#3E3A39" text-anchor="middle">✈️ 新千歲機場</text>
-              <text x="429" y="352" font-size="9.5" font-weight="800" fill="#55764A" text-anchor="middle">JR約38分 (47km)</text>
-            </g>
-
-            <!-- 5. 富良野森林精靈露台 (Furano) -->
-            <g id="pin-furano" class="cursor-pointer" onclick="setMapDay(5)">
-              <circle cx="480" cy="215" r="12" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/>
-              <circle cx="480" cy="215" r="4.5" fill="#3E3A39"/>
-              <rect x="445" y="235" width="98" height="28" rx="8" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.2"/>
-              <text x="494" y="253" font-size="12" font-weight="900" fill="#3E3A39" text-anchor="middle">🌲 富良野精靈露台</text>
-              <text x="494" y="278" font-size="9.5" font-weight="800" fill="#B65F53" text-anchor="middle">巴士約2.5h (115km)</text>
-            </g>
-
-            <!-- 6. 美瑛白鬚瀑布 (Biei) -->
-            <g id="pin-biei" class="cursor-pointer" onclick="setMapDay(5)">
-              <circle cx="530" cy="160" r="9" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.5"/>
-              <circle cx="530" cy="160" r="3.5" fill="#3E3A39"/>
-              <rect x="545" y="148" width="90" height="25" rx="7" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/>
-              <text x="590" y="165" font-size="11" font-weight="900" fill="#3E3A39" text-anchor="middle">❄️ 美瑛白鬚瀑布</text>
-            </g>
-
-            <!-- 羅盤方向標 -->
-            <g transform="translate(660, 50)">
-              <circle cx="15" cy="15" r="15" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.5"/>
-              <polygon points="15,4 19,15 15,12 11,15" fill="#F2A497"/>
-              <polygon points="15,26 19,15 15,18 11,15" fill="#3E3A39"/>
-              <text x="15" y="2" font-size="10" font-weight="900" fill="#3E3A39" text-anchor="middle">北</text>
-            </g>
-          </svg>
-        </div>
-
-        <!-- 全出發點交通時間與距離一覽總表 -->
+        <!-- 景點清單卡片（含日文地址與一鍵開啟 Google Maps） -->
         <div id="mapDetailCard" class="ink-box-sm p-4 bg-[#FFFCF6] space-y-2.5"></div>
-      </div>
-
-      <!-- 視圖 2：札幌市區 ＆ 酒店詳細街區圖 (Google Map 規格精確手繪版) -->
-      <div id="container-map-city" class="hidden ink-box p-3 bg-white space-y-3">
-        <!-- 說明橫條 -->
-        <div class="bg-[#FFF3CF] p-3 rounded-xl border-[2px] border-[#3E3A39] flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#3E3A39]">
-          <div class="flex items-center gap-2">
-            <span class="ink-tag text-xs bg-[#F2A497]">酒店街區實景圖</span>
-            <span>📍 中央區南7條西1丁目13-7（近豐水薄野站 6/7號出口）</span>
-          </div>
-          <span class="ink-tag text-[10px] bg-[#B9DAA5]">步行生活圈 3~10分鐘</span>
-        </div>
-
-        <!-- 札幌市中心街區 Google Map 規格精細 SVG -->
-        <div class="w-full bg-[#F4F3F0] rounded-2xl border-[3px] border-[#3E3A39] p-2 relative overflow-hidden">
-          <svg class="w-full h-auto max-h-[460px]" viewBox="0 0 720 480" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- 街區底色塊 (City Blocks) -->
-            <rect x="0" y="0" width="720" height="480" fill="#F4F3F0"/>
-
-            <!-- 創成川河道 (Soseigawa Canal/Green River) 貫穿南北 -->
-            <rect x="420" y="0" width="30" height="480" fill="#D3EBF5" stroke="#3E3A39" stroke-width="2"/>
-            <path d="M435 20 L435 460" stroke="#75A4B8" stroke-width="2.5" stroke-dasharray="10 8"/>
-            <text x="435" y="470" font-size="9" font-weight="900" fill="#588599" text-anchor="middle">創成川通</text>
-
-            <!-- 大通公園 (Odori Park) 東西向綠色長條中央公園 -->
-            <rect x="80" y="135" width="460" height="34" rx="8" fill="#D2E8C7" stroke="#3E3A39" stroke-width="2.5"/>
-            <text x="260" y="156" font-size="12" font-weight="900" fill="#3D6832" text-anchor="middle">🌳 大通公園 (Odori Park)・白色燈樹節 / 聖誕市集</text>
-            <!-- 札幌電視塔 (在大通公園東端1丁目) -->
-            <rect x="400" y="130" width="22" height="44" rx="4" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/>
-            <text x="411" y="123" font-size="8.5" font-weight="900" fill="#B65F53" text-anchor="middle">電視塔</text>
-
-            <!-- 中島公園 (Nakajima Park) 南端綠地 -->
-            <rect x="80" y="420" width="460" height="60" rx="14" fill="#D2E8C7" stroke="#3E3A39" stroke-width="2.5"/>
-            <text x="260" y="450" font-size="12" font-weight="900" fill="#3D6832" text-anchor="middle">🌲 中島公園 (雪景森林與菖蒲池)</text>
-
-            <!-- 東西向主要街道 (條通) -->
-            <!-- 北5條 (札幌站前) -->
-            <line x1="0" y1="50" x2="720" y2="50" stroke="#FFFFFF" stroke-width="16"/>
-            <line x1="0" y1="50" x2="720" y2="50" stroke="#3E3A39" stroke-width="1.8" stroke-dasharray="8 6"/>
-            <text x="40" y="45" font-size="9" font-weight="900" fill="#3E3A39">北5條通 (札幌站前)</text>
-
-            <!-- 北1條通 -->
-            <line x1="0" y1="105" x2="720" y2="105" stroke="#FFFFFF" stroke-width="10"/>
-            <text x="40" y="100" font-size="8.5" font-weight="800" fill="#8B8580">北1條通 (時計台)</text>
-
-            <!-- 南2條 / 南3條：狸小路商店街 (拱廊) -->
-            <rect x="80" y="200" width="340" height="18" rx="4" fill="#FFF3CF" stroke="#3E3A39" stroke-width="2"/>
-            <text x="240" y="213" font-size="10.5" font-weight="900" fill="#8A681E" text-anchor="middle">🛍️ 狸小路商店街 (1丁目～7丁目拱廊商圈)</text>
-
-            <!-- 南4條 / 南5條：薄野十字路口 (Susukino Crossing) -->
-            <line x1="0" y1="260" x2="720" y2="260" stroke="#FFFFFF" stroke-width="16"/>
-            <line x1="0" y1="260" x2="720" y2="260" stroke="#3E3A39" stroke-width="1.8" stroke-dasharray="8 6"/>
-            <text x="40" y="254" font-size="9" font-weight="900" fill="#3E3A39">國道36號 / 南4條通 (薄野主幹道)</text>
-
-            <!-- 南7條通 (您的酒店所在的街區！) -->
-            <line x1="0" y1="355" x2="720" y2="355" stroke="#FFFFFF" stroke-width="18"/>
-            <line x1="0" y1="355" x2="720" y2="355" stroke="#F2A497" stroke-width="4"/>
-            <text x="40" y="348" font-size="10" font-weight="900" fill="#B65F53">★ 南7條通 (酒店所在)</text>
-
-            <!-- 南9條通 -->
-            <line x1="0" y1="410" x2="720" y2="410" stroke="#FFFFFF" stroke-width="12"/>
-
-            <!-- 南北向主要街道 (丁目) -->
-            <!-- 西4丁目通 (站前通・地下鐵南北線行經) -->
-            <line x1="220" y1="0" x2="220" y2="480" stroke="#FFFFFF" stroke-width="20"/>
-            <line x1="220" y1="0" x2="220" y2="480" stroke="#3E3A39" stroke-width="2" stroke-dasharray="10 6"/>
-            <text x="220" y="18" font-size="9.5" font-weight="900" fill="#3E3A39" text-anchor="middle">札幌站前通 (西4丁目)</text>
-
-            <!-- 西1丁目通 (東豐線行經) -->
-            <line x1="390" y1="0" x2="390" y2="480" stroke="#FFFFFF" stroke-width="16"/>
-            <text x="390" y="18" font-size="9" font-weight="900" fill="#3E3A39" text-anchor="middle">西1丁目通</text>
-
-            <!-- 西7丁目通 -->
-            <line x1="90" y1="0" x2="90" y2="480" stroke="#FFFFFF" stroke-width="12"/>
-
-            <!-- 東1丁目通 (創成川東岸) -->
-            <line x1="470" y1="0" x2="470" y2="480" stroke="#FFFFFF" stroke-width="12"/>
-
-            <!-- 重要景點建築地標與車站 -->
-            <!-- 1. JR 札幌站 (Kita 5-jo) -->
-            <rect x="170" y="25" width="160" height="35" rx="8" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.5"/>
-            <text x="250" y="46" font-size="11.5" font-weight="900" fill="#3E3A39" text-anchor="middle">🚆 JR 札幌站 / 大丸百貨</text>
-
-            <!-- 2. 二條市場 (Nijo Market) -->
-            <rect x="445" y="180" width="85" height="28" rx="6" fill="#FFF3CF" stroke="#3E3A39" stroke-width="2"/>
-            <text x="487" y="198" font-size="9.5" font-weight="900" fill="#8A681E" text-anchor="middle">🦀 二條市場</text>
-
-            <!-- 3. 薄野十字路口 (Nikka 招牌) -->
-            <circle cx="220" cy="260" r="14" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/>
-            <text x="220" y="264" font-size="11" font-weight="900" fill="#3E3A39" text-anchor="middle">🥃</text>
-            <rect x="155" y="280" width="105" height="22" rx="6" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.8"/>
-            <text x="207" y="295" font-size="9" font-weight="900" fill="#3E3A39" text-anchor="middle">薄野交叉口 (Nikka)</text>
-
-            <!-- 4. 元祖拉麵橫丁 (Ramen Yokocho) -->
-            <rect x="250" y="278" width="85" height="20" rx="5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="1.5"/>
-            <text x="292" y="292" font-size="8.5" font-weight="800" fill="#3E3A39" text-anchor="middle">🍜 元祖拉麵橫丁</text>
-
-            <!-- 5. 豐水薄野站 (Hosui-Susukino Station) -->
-            <rect x="365" y="260" width="60" height="24" rx="6" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/>
-            <text x="395" y="276" font-size="9" font-weight="900" fill="#3E3A39" text-anchor="middle">🚇 豐水薄野</text>
-
-            <!-- 6. 核心主角：您的酒店位置 (中央區南7條西1丁目13-7) -->
-            <!-- 閃爍醒目光圈與旗標 -->
-            <g transform="translate(370, 335)">
-              <rect x="-10" y="-12" width="160" height="48" rx="14" fill="#FFFCF6" stroke="#B65F53" stroke-width="3"/>
-              <!-- 地圖大頭針 Pin -->
-              <circle cx="15" cy="12" r="16" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/>
-              <circle cx="15" cy="12" r="6" fill="#FFFFFF"/>
-              <!-- 酒店名稱與地址 -->
-              <text x="40" y="8" font-size="11" font-weight="900" fill="#B65F53">📍 您的居住酒店</text>
-              <text x="40" y="25" font-size="9" font-weight="800" fill="#3E3A39">中央區南7條西1丁目13-7</text>
-            </g>
-
-            <!-- 步行導航引線（從酒店出發到周邊各點的虛線與時間） -->
-            <!-- 酒店 ➔ 豐水薄野站 (步行約 3-4 分鐘) -->
-            <path d="M 385 335 L 395 284" stroke="#B65F53" stroke-width="3.5" stroke-dasharray="5 4"/>
-            <rect x="402" y="302" width="60" height="18" rx="5" fill="#F2A497" stroke="#3E3A39" stroke-width="1.5"/>
-            <text x="432" y="315" font-size="8.5" font-weight="900" fill="#3E3A39" text-anchor="middle">步行約 3 分鐘</text>
-
-            <!-- 酒店 ➔ 薄野十字路口 (步行約 5 分鐘) -->
-            <path d="M 370 345 L 240 270" stroke="#F6D27A" stroke-width="3" stroke-dasharray="5 4"/>
-            <rect x="270" y="315" width="62" height="18" rx="5" fill="#FFF3CF" stroke="#3E3A39" stroke-width="1.5"/>
-            <text x="301" y="328" font-size="8.5" font-weight="900" fill="#3E3A39" text-anchor="middle">步行約 5 分鐘</text>
-
-            <!-- 酒店 ➔ 狸小路 (步行約 8 分鐘) -->
-            <path d="M 390 335 L 390 220" stroke="#B9DAA5" stroke-width="3" stroke-dasharray="5 4"/>
-            <rect x="396" y="235" width="62" height="18" rx="5" fill="#EAF4E3" stroke="#3E3A39" stroke-width="1.5"/>
-            <text x="427" y="248" font-size="8.5" font-weight="900" fill="#3E3A39" text-anchor="middle">步行約 8 分鐘</text>
-          </svg>
-        </div>
-
-        <!-- 酒店生活圈周邊步行時間一覽表 -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold text-[#3E3A39]">
-          <div class="ink-box-sm p-2.5 bg-[#FFFCF6] text-center">
-            <span class="text-[#3E3A39]/60 text-[10px] block">最近地鐵站</span>
-            <span class="font-black text-sm block mt-0.5">豐水薄野站</span>
-            <span class="ink-tag text-[9px] bg-[#A8D3E6] mt-1">步行 3~4 分鐘</span>
-          </div>
-          <div class="ink-box-sm p-2.5 bg-[#FFFCF6] text-center">
-            <span class="text-[#3E3A39]/60 text-[10px] block">繁華美食街</span>
-            <span class="font-black text-sm block mt-0.5">薄野十字路口</span>
-            <span class="ink-tag text-[9px] bg-[#F6D27A] mt-1">步行 5 分鐘</span>
-          </div>
-          <div class="ink-box-sm p-2.5 bg-[#FFFCF6] text-center">
-            <span class="text-[#3E3A39]/60 text-[10px] block">免稅購物</span>
-            <span class="font-black text-sm block mt-0.5">狸小路商店街</span>
-            <span class="ink-tag text-[9px] bg-[#B9DAA5] mt-1">步行 8 分鐘</span>
-          </div>
-          <div class="ink-box-sm p-2.5 bg-[#FFFCF6] text-center">
-            <span class="text-[#3E3A39]/60 text-[10px] block">海鮮早餐</span>
-            <span class="font-black text-sm block mt-0.5">二條市場</span>
-            <span class="ink-tag text-[9px] bg-[#F2A497] mt-1">步行 10 分鐘</span>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -864,24 +624,54 @@
       </div>
     </section>
 
-    <!-- 4. 匯率換算與記帳工具 (CALCULATOR) -->
+    
+
+    <!-- 4. 匯率換算與本機隨手記帳工具 (CALCULATOR & LOCAL PERSISTENCE) -->
     <section id="panel-calculator" class="hidden space-y-4">
+      
+      <!-- 本機資料安全狀態與備份匯出控制列 -->
+      <div class="ink-box p-4 bg-[#B9DAA5] space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="ink-tag text-xs bg-[#FFFCF6] text-[#3E3A39]">
+              <i class="fa-solid fa-shield-halved text-[#55764A] mr-1"></i> 本機永久儲存已啟動 (localStorage)
+            </span>
+            <span id="storageLastSaved" class="text-[11px] font-black text-[#3E3A39]/80"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-black">
+            <button onclick="exportExpensesCSV()" class="ink-btn px-2.5 py-1 bg-[#FFF3CF] text-[#3E3A39] text-[11px]">
+              <i class="fa-solid fa-file-csv mr-1"></i>匯出記帳 CSV (Excel)
+            </button>
+            <button onclick="exportFullBackupJSON()" class="ink-btn px-2.5 py-1 bg-[#FFFCF6] text-[#3E3A39] text-[11px]">
+              <i class="fa-solid fa-download mr-1"></i>下載全紀錄備份 (.json)
+            </button>
+            <label class="ink-btn px-2.5 py-1 bg-[#A8D3E6] text-[#3E3A39] text-[11px] cursor-pointer mb-0">
+              <i class="fa-solid fa-upload mr-1"></i>匯入還原備份
+              <input type="file" id="importBackupInput" accept=".json" onchange="importFullBackupJSON(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+        <p class="text-[11px] font-bold text-[#3E3A39]/90 leading-relaxed">
+          💡 <strong>如何確保所有紀錄都保存在本機：</strong>本頁已自動將您的「旅行隨手記帳」、「行程打卡」、「打包清單勾選」、「匯率快取」及「隨手備忘錄」即時寫入瀏覽器本機空間（關閉網頁或飛航模式都不會消失）。建議使用 <strong>Chrome 或 Safari</strong> 直接開啟此檔案；若更換手機，可按右上角「下載全紀錄備份」轉傳還原。
+        </p>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- 實時匯率計算機 -->
+        <!-- 實時匯率計算機（輸入金額亦自動記住） -->
         <div class="ink-box p-5 bg-white space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-black text-[#3E3A39] flex items-center gap-2">
-              <i class="fa-solid fa-coins text-[#F6D27A]"></i> 實時匯率計算機
+              <i class="fa-solid fa-coins text-[#F6D27A]"></i> 匯率計算機（本機快取）
             </h3>
             <button onclick="fetchLiveRates()" class="ink-tag text-[10px] bg-[#A8D3E6] hover:bg-[#F6D27A] cursor-pointer">
-              <i class="fa-solid fa-rotate mr-1"></i>刷新匯率
+              <i class="fa-solid fa-rotate mr-1"></i>刷新並儲存匯率
             </button>
           </div>
           
           <div>
             <label class="text-xs font-bold text-[#3E3A39]/80 block mb-1">日圓金額 (JPY ¥)</label>
             <div class="relative">
-              <input type="number" id="inputJpy" value="10000" oninput="calculateCurrency()" class="w-full bg-[#FFFCF6] border-[3px] border-[#3E3A39] rounded-xl px-3 py-2 text-[#3E3A39] font-black text-lg focus:outline-none">
+              <input type="number" id="inputJpy" value="10000" oninput="calculateCurrency(true)" class="w-full bg-[#FFFCF6] border-[3px] border-[#3E3A39] rounded-xl px-3 py-2 text-[#3E3A39] font-black text-lg focus:outline-none">
               <span class="absolute right-3 top-3 text-xs font-bold text-[#3E3A39]/60">JPY</span>
             </div>
           </div>
@@ -903,28 +693,59 @@
               <span id="rateUsdLabel" class="text-[9px] text-[#3E3A39]/60 block font-bold">0.0065</span>
             </div>
           </div>
-          <p class="text-[10px] text-[#3E3A39]/60 font-bold text-center">* 連網即時抓取最新國際牌價，斷網時自動啟用預存匯率。</p>
+          <p class="text-[10px] text-[#3E3A39]/60 font-bold text-center">* 連網抓取最新牌價後會自動存入本機，離線無網路時自動沿用上次儲存匯率。</p>
         </div>
 
-        <!-- 隨身記帳小工具 -->
+        <!-- 旅行隨手記帳（支援日期、分類、本機永久保存） -->
         <div class="ink-box p-5 bg-white flex flex-col">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center justify-between mb-3 gap-2">
             <h3 class="text-sm font-black text-[#3E3A39] flex items-center gap-2">
-              <i class="fa-solid fa-receipt text-[#F2A497]"></i> 旅行隨手記帳
+              <i class="fa-solid fa-receipt text-[#F2A497]"></i> 旅行隨手記帳（自動本機保存）
             </h3>
             <span id="totalExpense" class="ink-tag text-xs bg-[#F6D27A]">總計: ¥0</span>
           </div>
 
-          <div class="flex gap-2 mb-3">
-            <input type="text" id="expenseTitle" placeholder="項目（如：拉麵、纜車）" class="flex-1 bg-[#FFFCF6] border-[2px] border-[#3E3A39] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3E3A39] focus:outline-none">
-            <input type="number" id="expenseAmount" placeholder="¥日圓" class="w-24 bg-[#FFFCF6] border-[2px] border-[#3E3A39] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3E3A39] focus:outline-none">
-            <button onclick="addExpense()" class="ink-btn bg-[#F2A497] text-[#3E3A39] px-3 py-1.5 text-xs">加入</button>
+          <!-- 日期與分類選擇列 -->
+          <div class="flex gap-1.5 mb-2">
+            <select id="expenseDay" class="bg-[#FFFCF6] border-[2px] border-[#3E3A39] rounded-xl px-2 py-1 text-xs font-bold text-[#3E3A39]">
+              <option value="D1 12/22">D1 (12/22)</option>
+              <option value="D2 12/23">D2 (12/23)</option>
+              <option value="D3 12/24">D3 (12/24)</option>
+              <option value="D4 12/25">D4 (12/25)</option>
+              <option value="D5 12/26">D5 (12/26)</option>
+              <option value="D6 12/27">D6 (12/27)</option>
+            </select>
+            <select id="expenseCat" class="bg-[#FFFCF6] border-[2px] border-[#3E3A39] rounded-xl px-2 py-1 text-xs font-bold text-[#3E3A39]">
+              <option value="🍜 美食">🍜 美食</option>
+              <option value="🛍️ 購物">🛍️ 購物</option>
+              <option value="🚆 交通">🚆 交通</option>
+              <option value="🎟️ 景點">🎟️ 景點</option>
+              <option value="📌 其他">📌 其他</option>
+            </select>
+            <button onclick="clearAllExpenses()" class="ml-auto text-[10px] font-bold text-[#B65F53] hover:underline px-1">清空記帳</button>
           </div>
 
-          <div id="expenseList" class="flex-1 overflow-y-auto max-h-48 space-y-1.5 text-xs">
-            <p class="text-[#3E3A39]/50 text-center py-4 font-bold">尚無記帳紀錄，趕快記下第一筆吧！</p>
+          <div class="flex gap-2 mb-3">
+            <input type="text" id="expenseTitle" placeholder="項目（如：拉麵、Donki）" onkeydown="if(event.key==='Enter') addExpense()" class="flex-1 bg-[#FFFCF6] border-[2px] border-[#3E3A39] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3E3A39] focus:outline-none">
+            <input type="number" id="expenseAmount" placeholder="¥日圓" onkeydown="if(event.key==='Enter') addExpense()" class="w-24 bg-[#FFFCF6] border-[2px] border-[#3E3A39] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#3E3A39] focus:outline-none">
+            <button onclick="addExpense()" class="ink-btn bg-[#F2A497] text-[#3E3A39] px-3 py-1.5 text-xs shrink-0">加入</button>
+          </div>
+
+          <div id="expenseList" class="flex-1 overflow-y-auto max-h-56 space-y-1.5 text-xs">
+            <p class="text-[#3E3A39]/50 text-center py-4 font-bold">尚無記帳紀錄，輸入項目後會自動永久儲存在本機！</p>
           </div>
         </div>
+      </div>
+
+      <!-- 新增：旅途隨手本機備忘錄（自動儲存文字筆記） -->
+      <div class="ink-box p-4 bg-[#FFFCF6] space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-[#3E3A39] flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-[#F2A497]"></i> 旅途隨手備忘錄（自動儲存於本機）
+          </h3>
+          <span id="noteSaveStatus" class="ink-tag text-[10px] bg-[#B9DAA5]">✓ 已自動保存</span>
+        </div>
+        <textarea id="localTripNotes" rows="3" oninput="saveLocalNotes()" placeholder="可在此記錄：餐廳訂位編號、一日團集合地點、班機座位、伴手禮代購清單……每打一個字都會自動儲存在本機！" class="w-full bg-white border-[2px] border-[#3E3A39] rounded-xl p-3 text-xs font-bold text-[#3E3A39] focus:outline-none leading-relaxed"></textarea>
       </div>
     </section>
 
@@ -1137,24 +958,73 @@
       </div>
     </section>
 
-  </main>
-
-  <!-- 繪本風頁尾 -->
-  <footer class="text-center py-5 border-t-[3px] border-[#3E3A39] text-xs font-bold text-[#3E3A39]/70 bg-[#FFFCF6]">
-    <p>北海道札幌・小樽 冬雪手繪隨身指南 ❄️ 祝旅途愉快平安！</p>
-  </footer>
+  
 
   <script>
-    // 預設匯率 (JPY基準)，連網時即時拉取最新牌價
+    // =========================================================================
+    // 1. 統一本機永久儲存引擎 (LocalStore：優先寫入 window.localStorage，並相容備援)
+    // =========================================================================
+    const LocalStore = {
+      prefix: 'hokkaido_2026_v3_',
+      memoryFallback: {},
+      isAvailable() {
+        try {
+          const testKey = '__test_ls__';
+          window.localStorage.setItem(testKey, '1');
+          window.localStorage.removeItem(testKey);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+      async get(key) {
+        const fullKey = this.prefix + key;
+        let val = null;
+        if (this.isAvailable()) {
+          val = window.localStorage.getItem(fullKey);
+        } else if (this.memoryFallback[fullKey] !== undefined) {
+          val = this.memoryFallback[fullKey];
+        }
+        if (val === null && window.sayoStorage) {
+          try { val = await window.sayoStorage.getItem(fullKey); } catch(e) {}
+        }
+        return val;
+      },
+      async set(key, value) {
+        const fullKey = this.prefix + key;
+        if (this.isAvailable()) {
+          try {
+            window.localStorage.setItem(fullKey, value);
+          } catch (e) {
+            this.memoryFallback[fullKey] = value;
+          }
+        } else {
+          this.memoryFallback[fullKey] = value;
+        }
+        if (window.sayoStorage) {
+          try { await window.sayoStorage.setItem(fullKey, value); } catch(e) {}
+        }
+        this.updateTimestampUI();
+      },
+      updateTimestampUI() {
+        const now = new Date();
+        const t = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+        const el = document.getElementById('storageLastSaved');
+        if (el) el.innerText = `最後寫入本機：${t}`;
+      }
+    };
+
+    // 預設匯率 (JPY基準)，連網更新後會快取至本機
     let liveRates = {
       HKD: 0.0510,
       TWD: 0.2100,
       USD: 0.0065
     };
+    let rateLastUpdatedText = "";
     let currentCurrency = 'HKD';
     let currentFilterDay = 1;
 
-    // 擴充版行程資料：整合航班時間、購物清單、指定美食與精選備選方案
+    // 行程資料
     const itineraryData = [
       {
         day: 1,
@@ -1240,38 +1110,187 @@
       }
     ];
 
-    // 完整版分類旅遊必備清單
+    // =========================================================================
+    // 2. 真實景點座標資料庫（靜態座標，無需實時GPS）
+    // =========================================================================
+    const realMapSpots = [
+      { id: "m-hotel", day: 0, cat: "hotel", name: "🚩 Smile Hotel 札幌薄野南 (住宿大本營)", lat: 43.0522, lng: 141.3568, addr: "〒064-0807 札幌市中央区南7条西1丁目13-7", note: "東豐線「豐水薄野站」6/7號出口步行3分鐘" },
+      { id: "m-cts", day: 1, cat: "shop", name: "✈️ 新千歲機場 (CTS / 一幻拉麵)", lat: 42.7875, lng: 141.6813, addr: "〒066-0012 千歳市美々987-22", note: "D1抵達 ＆ D6 12:15 機場3F拉麵道場" },
+      { id: "m-montbell", day: 1, cat: "shop", name: "🛍️ Montbell 大通店 ＆ Sapporo PARCO", lat: 43.0587, lng: 141.3547, addr: "〒060-0061 札幌市中央区南1条西2丁目9-1", note: "D1 16:30 入手日版羽絨與防寒裝備（可退稅）" },
+      { id: "m-odori", day: 1, cat: "view", name: "🎄 大通公園（白色燈樹節 ＆ 聖誕市集）", lat: 43.0598, lng: 141.3536, addr: "〒060-0042 札幌市中央区大通西1〜12丁目", note: "D1 18:00 聖誕木屋市集與燈飾" },
+      { id: "m-suage", day: 1, cat: "food", name: "🍛 湯咖哩 Suage+（札幌本店）", lat: 43.0558, lng: 141.3508, addr: "〒064-0804 札幌市中央区南4条西5丁目 2F", note: "D1 19:30 招牌知床雞腿蔬菜湯咖哩" },
+      { id: "m-donki", day: 1, cat: "shop", name: "🐧 狸小路 Donki（唐吉訶德本店）", lat: 43.0569, lng: 141.3524, addr: "〒060-0063 札幌市中央区南3条西4丁目12-1", note: "D1 21:00 24小時營業，可買防滑冰爪與暖暖包" },
+      { id: "m-shingen", day: 1, cat: "food", name: "🍜 信玄拉麵（南6條店）", lat: 43.0531, lng: 141.3456, addr: "〒064-0806 札幌市中央区南6条西8丁目8-2", note: "D1 22:30 宵夜推薦，濃厚信州味噌拉麵" },
+      { id: "m-nijo", day: 2, cat: "food", name: "🦀 札幌二條市場（海鮮丼早餐）", lat: 43.0580, lng: 141.3587, addr: "〒060-0053 札幌市中央区南3条東1〜2丁目", note: "D2 08:00 酒店步行10分鐘即達" },
+      { id: "m-jingu", day: 2, cat: "view", name: "⛩️ 北海道神宮 ＆ 圓山公園", lat: 43.0543, lng: 141.3077, addr: "〒064-8505 札幌市中央区宮ヶ丘474", note: "D2 11:00 森林雪景參拜 ＆ 六花亭判官餅" },
+      { id: "m-toriton", day: 2, cat: "food", name: "🍣 Toriton 迴轉壽司（圓山店）", lat: 43.0594, lng: 141.3183, addr: "〒064-0824 札幌市中央区北4条西23丁目2-17", note: "D2 12:15 神宮步行10分鐘，厚切帆立貝必吃" },
+      { id: "m-shiroi", day: 2, cat: "view", name: "🏰 白色戀人觀光工廠", lat: 43.0886, lng: 141.2706, addr: "〒063-0052 札幌市西区宮の沢2条2丁目11-36", note: "D2 14:00 歐風紅磚莊園與限定熱可可" },
+      { id: "m-moiwa", day: 2, cat: "view", name: "🌃 藻岩山纜車 ＆ 山頂展望台", lat: 43.0226, lng: 141.3224, addr: "〒064-0942 札幌市中央区伏見5丁目3-7", note: "D2 17:00 日本新三大夜景" },
+      { id: "m-kifu", day: 2, cat: "food", name: "🍜 札幌拉麵 輝風 / 山岡家（薄野）", lat: 43.0548, lng: 141.3542, addr: "〒064-0805 札幌市中央区南5条西3丁目1", note: "D2 19:30 晚餐拉麵對決" },
+      { id: "m-orgel", day: 3, cat: "view", name: "🎶 小樽音樂盒堂本館 ＆ 堺町通", lat: 43.1904, lng: 141.0076, addr: "〒047-0015 小樽市住吉町4-1", note: "D3 11:00 南小樽站下車順下坡散步，LeTAO/Kitty Cafe在此區" },
+      { id: "m-canal", day: 3, cat: "view", name: "🕯️ 小樽運河（淺草橋煤氣燈點燈）", lat: 43.1977, lng: 141.0017, addr: "〒047-0007 小樽市港町5", note: "D3 17:00 平安夜黃昏藍調點燈" },
+      { id: "m-tokuju", day: 3, cat: "food", name: "🥩 焼肉徳寿 しんら亭（白老牛燒肉）", lat: 43.0566, lng: 141.3507, addr: "〒060-0063 札幌市中央区南3条西5丁目14 2F", note: "D3 19:30 回札幌享用頂級北海道黑毛和牛" },
+      { id: "m-jozankei", day: 4, cat: "view", name: "♨️ 定山溪溫泉（廚翠山 / 翠山亭）", lat: 42.9669, lng: 141.1645, addr: "〒061-2303 札幌市南区定山渓温泉西3丁目105", note: "D4 08:00 河童號巴士約60分，雪見貸切私人風呂" },
+      { id: "m-aoao", day: 4, cat: "view", name: "🐧 AOAO SAPPORO 都市水族館", lat: 43.0575, lng: 141.3536, addr: "〒060-0062 札幌市中央区南2条西3丁目20 moyuk 4-6F", note: "D4 15:30 狸小路室內企鵝與水母光影水族館" },
+      { id: "m-hyousetsu", day: 4, cat: "food", name: "🦀 冰雪之門（三大蟹聖誕饗宴）", lat: 43.0547, lng: 141.3556, addr: "〒064-0805 札幌市中央区南5条西2丁目8-10", note: "D4 18:00 距酒店步行5分鐘，三大蟹全餐" },
+      { id: "m-cheese", day: 5, cat: "food", name: "🧀 富良野起司工房", lat: 43.3193, lng: 142.3934, addr: "〒076-0013 富良野市中五区", note: "D5 11:30 窯烤起司披薩與牛奶冰淇淋" },
+      { id: "m-biei", day: 5, cat: "view", name: "❄️ 美瑛白鬚瀑布 ＆ 白金青池", lat: 43.4743, lng: 142.6391, addr: "〒071-0235 上川郡美瑛町白金", note: "D5 14:00 冬季藍色冰瀑與青池點燈" },
+      { id: "m-ningle", day: 5, cat: "view", name: "🌲 富良野森林精靈露台", lat: 43.3218, lng: 142.3565, addr: "〒076-8511 富良野市中御料（新富良野王子飯店）", note: "D5 16:30 15棟森林積雪小木屋黃昏點燈" },
+      { id: "m-daimaru", day: 6, cat: "shop", name: "🎁 大丸百貨札幌店 ＆ Stellar Place", lat: 43.0678, lng: 141.3496, addr: "〒060-0005 札幌市中央区北5条西4丁目7", note: "D6 09:30 搶購 SNOWS 限定餅乾與退稅掃貨" }
+    ];
+
+    let leafletMap = null;
+    let leafletMarkersLayer = null;
+    let currentMapDay = 'all';
+
+    function initRealMap() {
+      if (leafletMap) return;
+      const mapEl = document.getElementById('realLeafletMap');
+      if (!mapEl || typeof L === 'undefined') {
+        if (mapEl) mapEl.innerHTML = '<div class="p-6 text-center text-xs font-bold text-[#3E3A39]">目前處於離線無網路狀態，無法載入線上街道圖磚，請直接查閱下方完整座標與日文地址列表！</div>';
+        return;
+      }
+      leafletMap = L.map('realLeafletMap', {
+        center: [43.0565, 141.3535],
+        zoom: 14,
+        zoomControl: true
+      });
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(leafletMap);
+      leafletMarkersLayer = L.layerGroup().addTo(leafletMap);
+      renderRealMapMarkers('all', false);
+    }
+
+    function getPinColor(cat) {
+      if (cat === 'hotel') return '#F2A497';
+      if (cat === 'food') return '#F6D27A';
+      if (cat === 'view') return '#A8D3E6';
+      return '#B9DAA5';
+    }
+
+    function renderRealMapMarkers(dayFilter, autoFit = true) {
+      if (!leafletMap || !leafletMarkersLayer) return;
+      leafletMarkersLayer.clearLayers();
+      const filtered = realMapSpots.filter(s => dayFilter === 'all' || s.day === 0 || s.day === Number(dayFilter) || (Number(dayFilter) === 6 && s.id === 'm-cts'));
+      const bounds = [];
+
+      filtered.forEach(s => {
+        const bg = getPinColor(s.cat);
+        const label = s.day === 0 ? '宿' : `D${s.day}`;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin-badge" style="width:30px;height:30px;background:${bg};">${label}</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
+        const popupHtml = `
+          <div style="min-width:200px;font-size:12px;color:#3E3A39;">
+            <div style="font-weight:900;font-size:13px;margin-bottom:4px;">${s.name}</div>
+            <div style="font-size:11px;margin-bottom:4px;">📍 ${s.addr}</div>
+            <div style="font-size:11px;color:#555;margin-bottom:6px;">${s.note}</div>
+            <a href="${gmapUrl}" target="_blank" style="display:inline-block;padding:4px 10px;background:#F6D27A;border:2px solid #3E3A39;border-radius:10px;font-weight:900;color:#3E3A39;text-decoration:none;">開啟 Google Maps ↗</a>
+          </div>
+        `;
+        L.marker([s.lat, s.lng], { icon }).bindPopup(popupHtml).addTo(leafletMarkersLayer);
+        bounds.push([s.lat, s.lng]);
+      });
+
+      if (autoFit && bounds.length > 0) {
+        if (dayFilter === 1 || dayFilter === 2 || dayFilter === 6) {
+          // 札幌市內為主（排除遠處機場以便看清街道）
+          const cityBounds = filtered.filter(s => s.id !== 'm-cts').map(s => [s.lat, s.lng]);
+          if (cityBounds.length > 0) leafletMap.fitBounds(cityBounds, { padding: [40, 40], maxZoom: 15 });
+        } else {
+          leafletMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+        }
+      }
+    }
+
+    function focusRealMapRegion(region) {
+      const btnCity = document.getElementById('mapview-btn-city');
+      const btnReg = document.getElementById('mapview-btn-reg');
+      if (region === 'sapporo') {
+        btnCity.className = "px-2.5 py-1 rounded-xl transition bg-[#F2A497] text-[#3E3A39]";
+        btnReg.className = "px-2.5 py-1 rounded-xl transition text-[#3E3A39]/70 hover:text-[#3E3A39]";
+        if (leafletMap) leafletMap.setView([43.0565, 141.3535], 14);
+      } else {
+        btnReg.className = "px-2.5 py-1 rounded-xl transition bg-[#F2A497] text-[#3E3A39]";
+        btnCity.className = "px-2.5 py-1 rounded-xl transition text-[#3E3A39]/70 hover:text-[#3E3A39]";
+        if (leafletMap) leafletMap.fitBounds([[42.78, 141.00], [43.50, 142.65]], { padding: [30, 30] });
+      }
+    }
+
+    function setMapDay(dayKey) {
+      currentMapDay = dayKey;
+      ['all', 1, 2, 3, 4, 5, 6].forEach(k => {
+        const btn = document.getElementById(`mapbtn-${k}`);
+        if (!btn) return;
+        btn.className = k.toString() === dayKey.toString()
+          ? "ink-btn px-3 py-1.5 text-xs bg-[#F6D27A] text-[#3E3A39] shrink-0"
+          : "ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0";
+      });
+
+      initRealMap();
+      setTimeout(() => {
+        if (leafletMap) leafletMap.invalidateSize();
+        renderRealMapMarkers(dayKey, dayKey !== 'all');
+      }, 80);
+
+      const filtered = realMapSpots.filter(s => dayKey === 'all' || s.day === 0 || s.day === Number(dayKey) || (Number(dayKey) === 6 && s.id === 'm-cts'));
+      const detailContainer = document.getElementById('mapDetailCard');
+      detailContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between border-b-[2px] border-[#3E3A39]/20 pb-2 gap-2">
+          <h3 class="font-black text-sm text-[#3E3A39] flex items-center gap-2">
+            <i class="fa-solid fa-location-dot text-[#F2A497]"></i> 景點精準座標 ＆ 日文地址列表（共 ${filtered.length} 處）
+          </h3>
+          <span class="ink-tag text-[10px] bg-[#FFF3CF]">點擊可飛至地圖位置或開 Google Maps</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          ${filtered.map(s => `
+            <div class="ink-box-sm bg-white p-2.5 space-y-1 text-xs font-bold">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-black text-xs text-[#3E3A39] cursor-pointer hover:underline" onclick="if(leafletMap){leafletMap.setView([${s.lat},${s.lng}],16);}">
+                  ${s.name}
+                </span>
+                <a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" class="ink-tag text-[9px] bg-[#F6D27A] shrink-0">地圖 ↗</a>
+              </div>
+              <div class="text-[10px] text-[#3E3A39]/80">📍 ${s.addr}</div>
+              <div class="text-[10px] text-[#3E3A39]/60">${s.note}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. 打包清單資料與狀態
+    // =========================================================================
     const defaultPackingList = [
-      // 證件錢財 (doc)
       { id: "p-doc-1", title: "護照正本（效期需在 6 個月以上）", cat: "doc" },
       { id: "p-doc-2", title: "Visit Japan Web 入境與海關申報 QR Code 截圖", cat: "doc" },
-      { id: "p-doc-3", title: "日幣現金（約 ¥6萬~¥10萬，老店與市集只收現金）", cat: "doc" },
+      { id: "p-doc-3", title: "日幣現金（約 ¥195,000，老店與市集只收現金）", cat: "doc" },
       { id: "p-doc-4", title: "海外高回饋信用卡 ＆ 已開通跨國提款之金融卡", cat: "doc" },
-      { id: "p-doc-5", title: "機票確認信 ＆ 札幌酒店入住確認單", cat: "doc" },
-
-      // 防寒穿搭 (wear)
+      { id: "p-doc-5", title: "機票確認信 ＆ Smile Hotel 札幌酒店入住確認單", cat: "doc" },
       { id: "p-wear-1", title: "防水抓地高筒雪靴（深齒紋，避免平底球鞋）", cat: "wear" },
-      { id: "p-wear-2", title: "套入式簡易冰爪（便利店約 ¥1,000，託運帶回）", cat: "wear" },
+      { id: "p-wear-2", title: "套入式簡易冰爪（便利店/Donki 約 ¥1,000，必須託運）", cat: "wear" },
       { id: "p-wear-3", title: "防風防水連帽保暖厚羽絨外套 / 大衣", cat: "wear" },
       { id: "p-wear-4", title: "極暖發熱內搭衣褲（洋蔥式穿搭主力，2~3套）", cat: "wear" },
       { id: "p-wear-5", title: "防潑水保暖手套（可觸控螢幕款，戶外拍照不凍手）", cat: "wear" },
       { id: "p-wear-6", title: "遮耳毛帽 ＆ 保暖圍巾 / 脖圍（防強風灌入關鍵）", cat: "wear" },
       { id: "p-wear-7", title: "加厚羊毛長襪（每人 3~4 雙，鞋內防凍保暖）", cat: "wear" },
       { id: "p-wear-8", title: "室內好脫穿的開衫或衛衣（室內電車暖氣極強）", cat: "wear" },
-
-      // 醫藥護理 (care)
       { id: "p-care-1", title: "貼式與手握式暖暖包（隨身帶 2~3 包，保溫手機）", cat: "care" },
       { id: "p-care-2", title: "高保濕臉部乳霜 ＆ 滋潤護唇膏（雪地乾燥易脫皮）", cat: "care" },
       { id: "p-care-3", title: "個人隨身常備藥（感冒退燒、胃腸藥、止痛藥、止瀉藥）", cat: "care" },
       { id: "p-care-4", title: "保濕眼藥水 ＆ 晚間舒緩蒸氣眼罩", cat: "care" },
-
-      // 3C數位 (tech)
-      { id: "p-tech-1", title: "大容量行動電源（低溫手機耗電驟增，必須隨身攜帶）", cat: "tech" },
+      { id: "p-tech-1", title: "大容量行動電源（低溫手機耗電驟增，嚴禁託運必須隨身）", cat: "tech" },
       { id: "p-tech-2", title: "日本上網 eSIM 或 實體 SIM 卡（確認漫遊開通）", cat: "tech" },
       { id: "p-tech-3", title: "多孔 USB 快速充電頭 ＆ 各裝置充電線", cat: "tech" },
       { id: "p-tech-4", title: "輕便自拍腳架 / 藍牙快門（情侶雪景合照神器）", cat: "tech" },
-
-      // 一週年小物 (love)
       { id: "p-love-1", title: "❤️ 12/25 一週年手寫真情卡片 / 秘密小禮物", cat: "love" },
       { id: "p-love-2", title: "拍立得相機與底片（白色雪地復古氛圍留念）", cat: "love" },
       { id: "p-love-3", title: "情侶搭配色系手套或圍巾（拍照更有儀式感）", cat: "love" }
@@ -1282,187 +1301,7 @@
     let checkedPacking = new Set();
     let currentPackingFilter = 'all';
     let expenses = [];
-    let currentMapDay = 'all';
-    let currentMapView = 'regional';
 
-    function switchMapView(view) {
-      currentMapView = view;
-      const regContainer = document.getElementById('container-map-regional');
-      const cityContainer = document.getElementById('container-map-city');
-      const regFilter = document.getElementById('regionalFilterBar');
-      const btnReg = document.getElementById('mapview-btn-reg');
-      const btnCity = document.getElementById('mapview-btn-city');
-
-      if (view === 'regional') {
-        regContainer.classList.remove('hidden');
-        cityContainer.classList.add('hidden');
-        if (regFilter) regFilter.classList.remove('hidden');
-        btnReg.className = "px-3 py-1.5 rounded-xl transition bg-[#F2A497] text-[#3E3A39]";
-        btnCity.className = "px-3 py-1.5 rounded-xl transition text-[#3E3A39]/70 hover:text-[#3E3A39]";
-        setMapDay(currentMapDay);
-      } else {
-        regContainer.classList.add('hidden');
-        cityContainer.classList.remove('hidden');
-        if (regFilter) regFilter.classList.add('hidden');
-        btnCity.className = "px-3 py-1.5 rounded-xl transition bg-[#F2A497] text-[#3E3A39]";
-        btnReg.className = "px-3 py-1.5 rounded-xl transition text-[#3E3A39]/70 hover:text-[#3E3A39]";
-        document.getElementById('mapDayDesc').innerText = "札幌市中心詳細街區圖（參照 Google 地圖道路與丁目網格精繪）：標註您的酒店位置、豐水薄野站、狸小路、薄野與二條市場步行時間。";
-      }
-    }
-
-    // 手繪大約地圖方位資料（全出發點涵蓋與時間）
-    const schematicMapData = {
-      all: {
-        title: "北海道道央全出發點總覽（以南7條酒店為核心）",
-        desc: "居住酒店位於中央區南7條（薄野南側），全旅程由這裡出發前往：小樽（西北海邊）、定山溪（西南山谷）、新千歲機場（南側門戶）、富良野美瑛（東部雪原）。",
-        timeInfo: "全出發點概覽：小樽 38km (38分) | 定山溪 28km (60分) | 新千歲 47km (38分) | 富良野 115km (2.5h)",
-        destinations: [
-          { name: "新千歲機場 (CTS)", dir: "南側", dist: "47 km", time: "JR 快速 Airport 號約 38 分鐘", note: "Day 1 抵達 ＆ Day 6 返程", color: "bg-[#B9DAA5]" },
-          { name: "小樽運河 ＆ 堺町通", dir: "西北側", dist: "38 km", time: "JR 函館本線約 38 分鐘", note: "Day 3 平安夜海邊漫遊", color: "bg-[#A8D3E6]" },
-          { name: "定山溪雪見溫泉", dir: "西南山區", dist: "28 km", time: "河童號溫泉巴士約 60 分鐘", note: "Day 4 一週年私人風呂", color: "bg-[#F6D27A]" },
-          { name: "富良野 ＆ 美瑛", dir: "東側內陸", dist: "115 km", time: "高速富良野號約 2.5 小時", note: "Day 5 精靈露台與藍色冰瀑", color: "bg-[#F2A497]" },
-          { name: "札幌市中心景點圈", dir: "周邊步行/地鐵", dist: "0.3 ~ 6 km", time: "地鐵 5~20 分鐘 / 步行 3~10 分鐘", note: "大通公園、薄野、二條市場、藻岩山", color: "bg-[#FFF3CF]" }
-        ],
-        activeLines: ["route-line-cts", "route-line-otaru", "route-line-jozankei", "route-line-furano", "route-line-biei"]
-      },
-      1: {
-        title: "Day 1 (12/22)：新千歲機場 ➔ 南7條酒店 ➔ 大通聖誕夜",
-        desc: "抵達機場後往北直達南7條酒店入住（豐水薄野站旁），步行輕鬆至大通公園聖誕市集與薄野。",
-        timeInfo: "JR快速 Airport 號至札幌站轉地鐵約45分；或搭乘機場巴士直達薄野約65分免搬行李",
-        destinations: [
-          { name: "新千歲機場 ➔ 酒店", dir: "南向北", dist: "47 km", time: "JR約38分 / 機場巴士約65分", note: "雪地拖行李建議選機場巴士直達薄野", color: "bg-[#B9DAA5]" }
-        ],
-        activeLines: ["route-line-cts"]
-      },
-      2: {
-        title: "Day 2 (12/23)：札幌市內出發點巡禮",
-        desc: "以酒店為基地：二條市場 ➔ 北海道神宮 ➔ 白色戀人 ➔ 藻岩山 ➔ 回酒店。",
-        timeInfo: "市內交通：地下鐵東西線/南北線 ＋ 藻岩山纜車接駁車（各段車程約 10~25 分鐘）",
-        destinations: [
-          { name: "酒店 ➔ 二條市場", dir: "東北向", dist: "0.8 km", time: "步行約 10 分鐘", note: "早起品嚐海鮮丼", color: "bg-[#F2A497]" },
-          { name: "酒店 ➔ 藻岩山纜車", dir: "西南向", dist: "4.5 km", time: "地鐵+接駁車約 25 分鐘", note: "日本新三大夜景", color: "bg-[#A8D3E6]" }
-        ],
-        activeLines: []
-      },
-      3: {
-        title: "Day 3 (12/24 平安夜)：酒店 ➔ 小樽來回（西北海灣）",
-        desc: "由札幌向西北出發抵達小樽海邊。沿海邊雪浪行駛，在小樽逛音樂盒堂與運河黃昏點燈。",
-        timeInfo: "JR 函館本線：札幌站 ➔ 南小樽站（約 35~40 分鐘，去程記得坐右側窗看海）",
-        destinations: [
-          { name: "酒店 ➔ 小樽運河區", dir: "西北向", dist: "38 km", time: "JR電車約 38 分鐘", note: "建議南小樽下車、小樽站回程", color: "bg-[#A8D3E6]" }
-        ],
-        activeLines: ["route-line-otaru"]
-      },
-      4: {
-        title: "Day 4 (12/25 一週年＆聖誕)：酒店 ➔ 定山溪（西南雪谷）",
-        desc: "由札幌向西南進入雪山山谷，兩人包下露天雪見私人溫泉，傍晚回札幌享用週年大餐。",
-        timeInfo: "巴士交通：札幌站前巴士總站 ➔ 定山溪溫泉（「河童號」直達巴士約 60 分鐘）",
-        destinations: [
-          { name: "酒店 ➔ 定山溪溫泉", dir: "西南向", dist: "28 km", time: "河童號巴士約 60 分鐘", note: "一週年專屬雪見私人湯屋", color: "bg-[#F6D27A]" }
-        ],
-        activeLines: ["route-line-jozankei"]
-      },
-      5: {
-        title: "Day 5 (12/26)：酒店 ➔ 富良野・美瑛一日遊（東側雪原）",
-        desc: "向東橫跨道央前往富良野！參觀起司工坊、美瑛藍色冰瀑，傍晚沈浸在森林精靈露台童話木屋。",
-        timeInfo: "長途交通：中央巴士「高速富良野號」直達約 2.5 小時；或預約觀光專車直達",
-        destinations: [
-          { name: "酒店 ➔ 富良野精靈露台", dir: "東向", dist: "115 km", time: "高速巴士/專車約 2.5 小時", note: "森林覆雪小木屋點燈", color: "bg-[#F2A497]" }
-        ],
-        activeLines: ["route-line-furano", "route-line-biei"]
-      },
-      6: {
-        title: "Day 6 (12/27)：酒店 ➔ 新千歲機場（返程出發）",
-        desc: "由酒店出發前往新千歲機場，保留充裕時間享受機場美食與最後伴手禮採購。",
-        timeInfo: "JR 快速 Airport 號：札幌站 ➔ 新千歲機場（約 38 分鐘，建議起飛前 3.5 小時抵達）",
-        destinations: [
-          { name: "酒店 ➔ 新千歲機場", dir: "南向", dist: "47 km", time: "地鐵+JR約 50 分 / 機場巴士約 65 分", note: "起飛前 3.5 小時到機場免稅店掃貨", color: "bg-[#B9DAA5]" }
-        ],
-        activeLines: ["route-line-cts"]
-      }
-    };
-
-    function setMapDay(dayKey) {
-      currentMapDay = dayKey;
-      // 按鈕樣式切換
-      ['all', 1, 2, 3, 4, 5, 6].forEach(k => {
-        const btn = document.getElementById(`mapbtn-${k}`);
-        if (!btn) return;
-        if (k.toString() === dayKey.toString()) {
-          btn.className = "ink-btn px-3 py-1.5 text-xs bg-[#F6D27A] text-[#3E3A39] shrink-0";
-        } else {
-          btn.className = "ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0";
-        }
-      });
-
-      const data = schematicMapData[dayKey] || schematicMapData['all'];
-      document.getElementById('mapDayDesc').innerText = data.desc;
-
-      // 更新 SVG 路線高亮
-      const allLines = [
-        { id: "route-line-cts", color: "#B9DAA5" },
-        { id: "route-line-otaru", color: "#A8D3E6" },
-        { id: "route-line-jozankei", color: "#F6D27A" },
-        { id: "route-line-furano", color: "#F2A497" },
-        { id: "route-line-biei", color: "#F2A497" }
-      ];
-
-      allLines.forEach(item => {
-        const el = document.getElementById(item.id);
-        if (!el) return;
-        if (data.activeLines.includes(item.id)) {
-          el.setAttribute('stroke', dayKey === 'all' ? item.color : '#F2A497');
-          el.setAttribute('stroke-width', dayKey === 'all' ? '4.5' : '6');
-          el.setAttribute('stroke-dasharray', 'none');
-          el.setAttribute('opacity', '1');
-        } else {
-          el.setAttribute('stroke', '#3E3A39');
-          el.setAttribute('stroke-width', '2.5');
-          el.setAttribute('stroke-dasharray', '5 4');
-          el.setAttribute('opacity', '0.2');
-        }
-      });
-
-      // 渲染下方詳細手繪出發點資訊便簽
-      const detailContainer = document.getElementById('mapDetailCard');
-      detailContainer.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between border-b-[2px] border-[#3E3A39]/20 pb-2 gap-2">
-          <h3 class="font-black text-sm text-[#3E3A39] flex items-center gap-2">
-            <i class="fa-solid fa-compass text-[#F2A497]"></i> ${data.title}
-          </h3>
-          <span class="ink-tag text-[10px] bg-[#FFF3CF] text-[#3E3A39]">出發點 ＆ 距離表</span>
-        </div>
-
-        <div class="bg-[#FFF3CF] p-2.5 rounded-xl border-[2px] border-[#3E3A39] text-xs font-bold text-[#3E3A39] flex items-center gap-2">
-          <i class="fa-solid fa-clock text-[#F6D27A]"></i>
-          <span>${data.timeInfo}</span>
-        </div>
-
-        <div class="space-y-1.5 pt-1">
-          <div class="text-[11px] font-black text-[#3E3A39]/80">由中央區南7條酒店出發之目的地明細：</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${data.destinations.map(d => `
-              <div class="ink-box-sm bg-white p-2.5 space-y-1 text-xs font-bold">
-                <div class="flex items-center justify-between">
-                  <span class="font-black text-sm text-[#3E3A39] flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full ${d.color} border border-[#3E3A39]"></span>
-                    ${d.name}
-                  </span>
-                  <span class="ink-tag text-[9px] bg-[#FFFCF6]">${d.dir}・${d.dist}</span>
-                </div>
-                <div class="text-[11px] text-[#3E3A39]/80 flex items-center gap-1">
-                  <i class="fa-solid fa-car-side text-[9px] text-[#3E3A39]/50"></i>
-                  <span>${d.time}</span>
-                </div>
-                <div class="text-[10px] text-[#3E3A39]/60 font-semibold">${d.note}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // 以兩位旅客估算；明確標註已是雙人價的項目，避免重複乘二
     function getTwoPersonCost(spot) {
       const amount = spot.costJpy || 0;
       return spot.costBasis === 'pair' ? amount : amount * 2;
@@ -1477,7 +1316,7 @@
       return `兩人 ¥${pairAmount.toLocaleString()} (約 ${symbol}${Number(converted).toLocaleString()})`;
     }
 
-    // 實時抓取匯率 API
+    // 實時抓取匯率並儲存至本機快取
     async function fetchLiveRates() {
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('fa-spin');
@@ -1490,17 +1329,19 @@
             liveRates.TWD = data.rates.TWD || liveRates.TWD;
             liveRates.USD = data.rates.USD || liveRates.USD;
             const now = new Date();
-            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-            document.getElementById('rateUpdateTime').innerText = `(實時更新於 ${timeStr})`;
+            const timeStr = `${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            rateLastUpdatedText = `(本機快取於 ${timeStr})`;
+            await LocalStore.set('cached_rates', JSON.stringify({ rates: liveRates, updatedText: rateLastUpdatedText }));
           }
         }
       } catch (err) {
-        console.warn('Live rate API network unreachable, using fallback cache:', err);
+        console.warn('Offline mode: using locally cached rates.', err);
       } finally {
         if (icon) icon.classList.remove('fa-spin');
         updateRateDisplay();
         renderItinerary();
-        calculateCurrency();
+        calculateCurrency(false);
+        renderExpenses();
       }
     }
 
@@ -1508,67 +1349,188 @@
       const rate = liveRates[currentCurrency];
       const hundredVal = (100 * rate).toFixed(currentCurrency === 'TWD' ? 1 : 2);
       document.getElementById('rateSummary').innerText = `${hundredVal} ${currentCurrency}`;
-      
+      if (rateLastUpdatedText) {
+        document.getElementById('rateUpdateTime').innerText = rateLastUpdatedText;
+      }
       document.getElementById('rateHkdLabel').innerText = `匯率: ${liveRates.HKD.toFixed(4)}`;
       document.getElementById('rateTwdLabel').innerText = `匯率: ${liveRates.TWD.toFixed(4)}`;
       document.getElementById('rateUsdLabel').innerText = `匯率: ${liveRates.USD.toFixed(5)}`;
     }
 
-    function setCurrency(curr) {
+    async function setCurrency(curr, skipSave = false) {
       currentCurrency = curr;
       ['HKD', 'TWD', 'USD'].forEach(c => {
         const btn = document.getElementById(`curr-${c}`);
-        if (c === curr) {
-          btn.className = "px-2.5 py-1 rounded-xl font-black transition bg-[#F2A497] text-[#3E3A39]";
-        } else {
-          btn.className = "px-2.5 py-1 rounded-xl font-bold text-[#3E3A39]/70 hover:text-[#3E3A39] transition";
-        }
+        if (!btn) return;
+        btn.className = c === curr
+          ? "px-2.5 py-1 rounded-xl font-black transition bg-[#F2A497] text-[#3E3A39]"
+          : "px-2.5 py-1 rounded-xl font-bold text-[#3E3A39]/70 hover:text-[#3E3A39] transition";
       });
+      if (!skipSave) {
+        await LocalStore.set('currency', curr);
+      }
       updateRateDisplay();
       renderItinerary();
-      calculateCurrency();
+      calculateCurrency(false);
+      renderExpenses();
     }
 
-    // 儲存橋接
+    // 從本機讀取所有已保存紀錄
     async function loadStoredData() {
-      if (window.sayoStorage) {
-        try {
-          const v = await window.sayoStorage.getItem('hokkaido_visited');
-          if (v) visitedSpots = new Set(JSON.parse(v));
-          const p = await window.sayoStorage.getItem('hokkaido_packing');
-          if (p) checkedPacking = new Set(JSON.parse(p));
-          const cp = await window.sayoStorage.getItem('hokkaido_custom_packing');
-          if (cp) customPackingItems = JSON.parse(cp);
-          const exp = await window.sayoStorage.getItem('hokkaido_expenses');
-          if (exp) expenses = JSON.parse(exp);
-          const curr = await window.sayoStorage.getItem('hokkaido_currency');
-          if (curr) currentCurrency = curr;
-        } catch(e) {
-          console.error("Storage load error:", e);
+      try {
+        const v = await LocalStore.get('visited');
+        if (v) visitedSpots = new Set(JSON.parse(v));
+
+        const p = await LocalStore.get('packing');
+        if (p) checkedPacking = new Set(JSON.parse(p));
+
+        const cp = await LocalStore.get('custom_packing');
+        if (cp) customPackingItems = JSON.parse(cp);
+
+        const exp = await LocalStore.get('expenses');
+        if (exp) expenses = JSON.parse(exp);
+
+        const cachedRatesStr = await LocalStore.get('cached_rates');
+        if (cachedRatesStr) {
+          const parsed = JSON.parse(cachedRatesStr);
+          if (parsed.rates) liveRates = parsed.rates;
+          if (parsed.updatedText) rateLastUpdatedText = parsed.updatedText;
         }
+
+        const savedJpy = await LocalStore.get('calc_jpy');
+        if (savedJpy !== null) {
+          const jpyEl = document.getElementById('inputJpy');
+          if (jpyEl) jpyEl.value = savedJpy;
+        }
+
+        const savedNotes = await LocalStore.get('trip_notes');
+        if (savedNotes !== null) {
+          const noteEl = document.getElementById('localTripNotes');
+          if (noteEl) noteEl.value = savedNotes;
+        }
+
+        const curr = await LocalStore.get('currency');
+        if (curr) currentCurrency = curr;
+      } catch(e) {
+        console.error("LocalStore load error:", e);
       }
-      setCurrency(currentCurrency);
+
+      await setCurrency(currentCurrency, true);
       renderItinerary();
       renderPackingList();
       renderExpenses();
     }
 
     async function saveVisited() {
-      if (window.sayoStorage) {
-        await window.sayoStorage.setItem('hokkaido_visited', JSON.stringify(Array.from(visitedSpots)));
-      }
+      await LocalStore.set('visited', JSON.stringify(Array.from(visitedSpots)));
     }
 
     async function savePacking() {
-      if (window.sayoStorage) {
-        await window.sayoStorage.setItem('hokkaido_packing', JSON.stringify(Array.from(checkedPacking)));
-      }
+      await LocalStore.set('packing', JSON.stringify(Array.from(checkedPacking)));
     }
 
     async function saveExpenses() {
-      if (window.sayoStorage) {
-        await window.sayoStorage.setItem('hokkaido_expenses', JSON.stringify(expenses));
+      await LocalStore.set('expenses', JSON.stringify(expenses));
+    }
+
+    let noteSaveTimer = null;
+    function saveLocalNotes() {
+      const statusEl = document.getElementById('noteSaveStatus');
+      if (statusEl) statusEl.innerText = '儲存中...';
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(async () => {
+        const val = document.getElementById('localTripNotes').value;
+        await LocalStore.set('trip_notes', val);
+        if (statusEl) statusEl.innerText = '✓ 已自動保存至本機';
+      }, 250);
+    }
+
+    // 匯出與還原本機備份
+    function exportFullBackupJSON() {
+      const backupObj = {
+        version: "hokkaido-v3",
+        exportedAt: new Date().toISOString(),
+        visited: Array.from(visitedSpots),
+        packing: Array.from(checkedPacking),
+        customPacking: customPackingItems,
+        expenses: expenses,
+        currency: currentCurrency,
+        cachedRates: liveRates,
+        notes: document.getElementById('localTripNotes')?.value || ""
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hokkaido-local-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importFullBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.visited)) {
+            visitedSpots = new Set(data.visited);
+            await saveVisited();
+          }
+          if (Array.isArray(data.packing)) {
+            checkedPacking = new Set(data.packing);
+            await savePacking();
+          }
+          if (Array.isArray(data.customPacking)) {
+            customPackingItems = data.customPacking;
+            await LocalStore.set('custom_packing', JSON.stringify(customPackingItems));
+          }
+          if (Array.isArray(data.expenses)) {
+            expenses = data.expenses;
+            await saveExpenses();
+          }
+          if (typeof data.notes === 'string') {
+            const noteEl = document.getElementById('localTripNotes');
+            if (noteEl) noteEl.value = data.notes;
+            await LocalStore.set('trip_notes', data.notes);
+          }
+          if (data.currency) {
+            await setCurrency(data.currency);
+          }
+          renderItinerary();
+          renderPackingList();
+          renderExpenses();
+          alert('✅ 本機備份已成功還原並寫入此瀏覽器！');
+        } catch (err) {
+          alert('❌ 備份檔案格式不正確，請選擇有效的 .json 備份檔。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportExpensesCSV() {
+      if (expenses.length === 0) {
+        alert('目前尚無記帳紀錄可匯出喔！');
+        return;
       }
+      const headers = ["日期", "類別", "消費項目", "日圓金額(JPY)", "折合港幣(HKD)", "記錄時間"];
+      const rows = expenses.map(e => [
+        e.day || "未分類",
+        e.cat || "📌 其他",
+        `"${(e.title || "").replace(/"/g, '""')}"`,
+        e.amount,
+        (e.amount * liveRates.HKD).toFixed(1),
+        e.time || ""
+      ]);
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hokkaido-expenses-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     // 分頁切換
@@ -1588,7 +1550,6 @@
       if (tabId === 'map') setMapDay(currentMapDay);
     }
 
-    // 行程過濾
     function filterDay(day) {
       currentFilterDay = day;
       document.querySelectorAll('.day-filter').forEach(btn => {
@@ -1601,13 +1562,13 @@
       renderItinerary();
     }
 
-    function toggleVisit(id) {
+    async function toggleVisit(id) {
       if (visitedSpots.has(id)) {
         visitedSpots.delete(id);
       } else {
         visitedSpots.add(id);
       }
-      saveVisited();
+      await saveVisited();
       renderItinerary();
     }
 
@@ -1627,7 +1588,6 @@
         ? itineraryData 
         : itineraryData.filter(d => d.day === Number(currentFilterDay));
 
-      // 計算兩人主線預估總額（排除備選方案；機票、住宿未計）
       let overallEstJpy = 0;
       itineraryData.forEach(d => {
         d.spots.forEach(s => {
@@ -1635,7 +1595,7 @@
         });
       });
       const rate = liveRates[currentCurrency] || 0.051;
-      const convertedTotal = (overallEstJpy * rate).toFixed(currentCurrency === 'TWD' ? 0 : 0);
+      const convertedTotal = (overallEstJpy * rate).toFixed(0);
       const symbol = currentCurrency === 'HKD' ? 'HK$' : currentCurrency === 'TWD' ? 'NT$' : '$';
       document.getElementById('totalEstBudget').innerText = `¥${overallEstJpy.toLocaleString()} (約 ${symbol}${Number(convertedTotal).toLocaleString()})`;
 
@@ -1644,11 +1604,10 @@
         dayGroup.spots.forEach(s => {
           if (!s.isBonus) dayMainTotalJpy += getTwoPersonCost(s);
         });
-        const dayConverted = (dayMainTotalJpy * rate).toFixed(currentCurrency === 'TWD' ? 0 : 0);
+        const dayConverted = (dayMainTotalJpy * rate).toFixed(0);
 
         return `
           <div class="ink-box overflow-hidden bg-white mb-4">
-            <!-- 繪本風每日卡片頂部標題列 -->
             <div class="bg-[#FFF3CF] px-4 py-3 border-b-[3px] border-[#3E3A39] flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center space-x-2">
                 <span class="ink-tag text-xs bg-[#F2A497] text-[#3E3A39]">Day ${dayGroup.day}</span>
@@ -1662,7 +1621,6 @@
               </div>
             </div>
 
-            <!-- 每日提示手繪便簽 -->
             ${dayGroup.planNote ? `
               <div class="bg-[#FFFCF6] px-4 py-2 text-xs font-bold text-[#3E3A39]/80 border-b-[2px] border-[#3E3A39]/30 flex items-center gap-2">
                 <i class="fa-solid fa-lightbulb text-[#F6D27A]"></i>
@@ -1670,7 +1628,6 @@
               </div>
             ` : ''}
 
-            <!-- 景點活動列表 -->
             <div class="p-4 space-y-3">
               ${dayGroup.spots.map(s => {
                 const isDone = visitedSpots.has(s.id);
@@ -1690,7 +1647,6 @@
                               ${s.tag ? `<span class="ink-tag text-[10px] ${isBonus ? 'bg-[#F2A497] text-[#3E3A39]' : 'bg-[#B9DAA5] text-[#3E3A39]'}">${s.tag}</span>` : ''}
                               <span class="font-black text-sm ${isDone ? 'line-through text-[#3E3A39]/50' : 'text-[#3E3A39]'}">${s.title}</span>
                             </div>
-                            <!-- 實時預算標籤 -->
                             <span class="ink-tag text-[11px] bg-[#F6D27A] text-[#3E3A39]">
                               <i class="fa-solid fa-tag text-[9px] mr-1"></i>${formatCost(s.costJpy, s.costBasis)}
                             </span>
@@ -1708,17 +1664,15 @@
       }).join('');
     }
 
-    // 打包清單渲染與互動功能
+    // 打包清單
     function setPackingFilter(cat) {
       currentPackingFilter = cat;
       ['all', 'doc', 'wear', 'care', 'tech', 'love'].forEach(c => {
         const btn = document.getElementById(`packcat-${c}`);
         if (!btn) return;
-        if (c === cat) {
-          btn.className = "ink-btn px-2.5 py-1 bg-[#F6D27A] text-[#3E3A39] shrink-0";
-        } else {
-          btn.className = "ink-btn px-2.5 py-1 bg-[#FFFCF6] text-[#3E3A39] shrink-0";
-        }
+        btn.className = c === cat
+          ? "ink-btn px-2.5 py-1 bg-[#F6D27A] text-[#3E3A39] shrink-0"
+          : "ink-btn px-2.5 py-1 bg-[#FFFCF6] text-[#3E3A39] shrink-0";
       });
       renderPackingList();
     }
@@ -1735,9 +1689,7 @@
         isCustom: true
       });
       titleInput.value = '';
-      if (window.sayoStorage) {
-        await window.sayoStorage.setItem('hokkaido_custom_packing', JSON.stringify(customPackingItems));
-      }
+      await LocalStore.set('custom_packing', JSON.stringify(customPackingItems));
       renderPackingList();
     }
 
@@ -1747,13 +1699,13 @@
       renderPackingList();
     }
 
-    function togglePacking(id) {
+    async function togglePacking(id) {
       if (checkedPacking.has(id)) {
         checkedPacking.delete(id);
       } else {
         checkedPacking.add(id);
       }
-      savePacking();
+      await savePacking();
       renderPackingList();
     }
 
@@ -1804,18 +1756,24 @@
       }).join('');
     }
 
-    // 匯率即時計算
-    function calculateCurrency() {
-      const jpy = parseFloat(document.getElementById('inputJpy').value) || 0;
+    // 匯率計算並保存輸入金額
+    async function calculateCurrency(saveInput = false) {
+      const jpyVal = document.getElementById('inputJpy').value;
+      const jpy = parseFloat(jpyVal) || 0;
       document.getElementById('resHkd').innerText = `約 HK$ ${(jpy * liveRates.HKD).toFixed(1)}`;
       document.getElementById('resTwd').innerText = `約 NT$ ${Math.round(jpy * liveRates.TWD).toLocaleString()}`;
       document.getElementById('resUsd').innerText = `約 $ ${(jpy * liveRates.USD).toFixed(2)}`;
+      if (saveInput) {
+        await LocalStore.set('calc_jpy', jpyVal);
+      }
     }
 
-    // 記帳小功能
+    // 隨手記帳（支援日期與類別，並自動儲存於本機）
     async function addExpense() {
       const titleInput = document.getElementById('expenseTitle');
       const amountInput = document.getElementById('expenseAmount');
+      const daySelect = document.getElementById('expenseDay');
+      const catSelect = document.getElementById('expenseCat');
       const title = titleInput.value.trim();
       const amount = parseFloat(amountInput.value);
 
@@ -1823,6 +1781,8 @@
 
       expenses.unshift({
         id: Date.now().toString(),
+        day: daySelect ? daySelect.value : 'D1 12/22',
+        cat: catSelect ? catSelect.value : '📌 其他',
         title,
         amount,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -1840,6 +1800,14 @@
       renderExpenses();
     }
 
+    async function clearAllExpenses() {
+      if (expenses.length === 0) return;
+      if (!confirm('確定要清空本機所有記帳紀錄嗎？（建議先匯出 CSV 或 JSON 備份）')) return;
+      expenses = [];
+      await saveExpenses();
+      renderExpenses();
+    }
+
     function renderExpenses() {
       const container = document.getElementById('expenseList');
       let total = 0;
@@ -1853,29 +1821,35 @@
       document.getElementById('topActualExpense').innerText = `¥${total.toLocaleString()}`;
 
       if (expenses.length === 0) {
-        container.innerHTML = '<p class="text-[#3E3A39]/50 text-center py-4 font-bold">尚無記帳紀錄，趕快記下第一筆吧！</p>';
+        container.innerHTML = '<p class="text-[#3E3A39]/50 text-center py-4 font-bold">尚無記帳紀錄，輸入項目後會自動永久儲存在本機！</p>';
         return;
       }
 
-      container.innerHTML = expenses.map(e => `
-        <div class="ink-box-sm flex items-center justify-between p-2.5 bg-[#FFFCF6]">
-          <div>
-            <span class="font-black text-xs text-[#3E3A39]">${e.title}</span>
-            <span class="text-[10px] text-[#3E3A39]/60 ml-2 font-bold">${e.time}</span>
+      container.innerHTML = expenses.map(e => {
+        const itemConv = (e.amount * rate).toFixed(currentCurrency === 'TWD' ? 0 : 1);
+        return `
+          <div class="ink-box-sm flex items-center justify-between p-2.5 bg-[#FFFCF6] gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="ink-tag text-[9px] bg-[#A8D3E6] px-1.5 py-0">${e.day || '旅途'}</span>
+                <span class="ink-tag text-[9px] bg-[#FFF3CF] px-1.5 py-0">${e.cat || '📌'}</span>
+                <span class="font-black text-xs text-[#3E3A39] truncate">${e.title}</span>
+              </div>
+              <span class="text-[9px] text-[#3E3A39]/60 font-bold">時間 ${e.time} ・ 約 ${symbol}${itemConv}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="ink-tag text-xs bg-[#F6D27A] text-[#3E3A39]">¥${e.amount.toLocaleString()}</span>
+              <button onclick="deleteExpense('${e.id}')" class="text-[#3E3A39]/50 hover:text-[#F2A497] p-1 transition" title="刪除此筆">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="ink-tag text-xs bg-[#F6D27A] text-[#3E3A39]">¥${e.amount.toLocaleString()}</span>
-            <button onclick="deleteExpense('${e.id}')" class="text-[#3E3A39]/50 hover:text-[#F2A497] p-1 transition">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    // 初始化啟動
-    window.addEventListener('DOMContentLoaded', () => {
-      loadStoredData();
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadStoredData();
       fetchLiveRates();
     });
   </script>
