@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com; font-src https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; img-src data: blob: https://*.tile.openstreetmap.org https://unpkg.com; connect-src https://open.er-api.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#A8D3E6">
 <title>北海道札幌・小樽 冬雪漫遊隨身手冊 (全功能旗艦版 v5)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -73,6 +75,26 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 </div>
 </header>
 <main class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-6">
+<section class="ink-box p-4 space-y-3" id="tripDashboard">
+ <div class="flex items-center justify-between gap-2 flex-wrap"><h2 class="text-lg font-black">❄️ 札幌之旅 12月22–27日</h2><span class="ink-tag bg-[#F6D27A]" id="tripCountdown">倒數中…</span></div>
+ <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+  <div class="ink-box-sm p-3">✈️ 去程 HX690<br>12/22 08:30 香港 → 14:20 新千歲</div>
+  <div class="ink-box-sm p-3">✈️ 回程 HX691<br>12/27 15:20 新千歲 → 20:40 香港</div>
+  <div class="ink-box-sm p-3">🏨 Smile Hotel Susukino Minami<br>5晚・2人・薄野</div>
+  <div class="ink-box-sm p-3">🚆 JR Rapid Airport<br>新千歲→札幌站→地鐵薄野，約50–60分鐘</div>
+ </div>
+ <div class="text-xs font-bold bg-[#FFF3CD] border-2 border-[#3E3A39] rounded-xl p-3">⏳ 未決定：12月25日晚餐未揀・Japan eSIM 未買（最好12月21日前裝好）・航班約12月20日08:30開網上check-in</div>
+ <details class="ink-box-sm p-3"><summary class="font-black cursor-pointer">🌨️ 天氣・打包重點</summary><p class="text-xs font-bold mt-2 leading-relaxed">12月下旬札幌平均高約0.9°C、低約−5°C，常落雪。防水防滑雪靴、保暖底衫、羽絨、手套冷帽、暖包、潤唇膏。詳細打包清單喺下面分頁，12月20日再睇預報。</p></details>
+ <details class="ink-box-sm p-3"><summary class="font-black cursor-pointer">🍜 想食清單</summary><p class="text-xs font-bold mt-2 leading-relaxed">湯咖喱、味噌拉麵、海鮮丼、成吉思汗烤羊、札幌かに横丁（薄野新開，蟹爪天婦羅¥199）、聖誕晚餐待揀。IG清單冇確認札幌店，唔好當已訂。</p></details>
+ <div class="ink-box-sm p-3 space-y-2">
+  <div class="font-black">💴 快速記支出・日元換算</div>
+  <div class="flex gap-2 flex-wrap"><input id="qeTitle" placeholder="項目（例：拉麵）" class="border-2 border-[#3E3A39] rounded-xl px-3 py-2 text-base flex-1 min-w-[130px]"><input id="qeJpy" type="number" inputmode="numeric" placeholder="¥" class="border-2 border-[#3E3A39] rounded-xl px-3 py-2 text-base w-28"><button class="ink-btn px-4 py-2 bg-[#A8D3E6]" onclick="addQuickExpense()">記低</button></div>
+  <div class="flex gap-2 items-center flex-wrap text-xs font-bold"><span>匯率 ¥1 = HK$</span><input id="qeRate" type="number" step="0.0001" value="0.05" class="border-2 border-[#3E3A39] rounded-xl px-2 py-1 w-24 text-base"><span id="qeConv"></span></div>
+  <div id="qeList" class="text-xs font-bold space-y-1"></div><div id="qeTotal" class="font-black"></div>
+ </div>
+ <p class="text-[11px] font-bold opacity-70">離線可用：行程、清單、快速支出存本機；地圖同即時匯率要上網。訂位編號唔預設顯示，自己填入下面憑證夾。</p>
+</section>
+
 <section id="panel-itinerary" class="space-y-4">
 <div class="ink-box p-4 bg-[#A8D3E6] flex flex-col md:flex-row items-center justify-between gap-4 overflow-hidden relative">
 <div class="space-y-1 z-10">
@@ -902,7 +924,7 @@ function exportFullBackupJSON(){
 }
 function dlBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 function importFullBackupJSON(ev){
-  const f=ev.target.files?.[0];if(!f)return;
+  const f=ev.target.files?.[0];if(!f)return;if(f.size>5*1024*1024){alert('備份檔案太大（上限5MB）');return}
   const r=new FileReader();
   r.onload=e=>{
     try{
@@ -1051,5 +1073,39 @@ function renderExpenses(){
 }
 
 window.addEventListener('DOMContentLoaded',()=>{loadStoredData();fetchLiveRates()});</script>
+
+<script>
+(function(){
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const KEY='sapporo_quick_expenses_v1';
+ let items=[]; try{items=JSON.parse(localStorage.getItem(KEY)||'[]'); if(!Array.isArray(items))items=[]}catch(e){items=[]}
+ function render(){
+  const rate=parseFloat(document.getElementById('qeRate').value)||0.05;
+  const list=document.getElementById('qeList'); list.textContent='';
+  let total=0;
+  items.slice(-20).forEach((it,i)=>{ total+=it.jpy; const d=document.createElement('div'); d.textContent='• '+it.title+' ¥'+it.jpy.toLocaleString()+' ≈ HK$'+(it.jpy*rate).toFixed(0); list.appendChild(d); });
+  document.getElementById('qeTotal').textContent=items.length?('快速支出總計 ¥'+total.toLocaleString()+' ≈ HK$'+(total*rate).toFixed(0)):'未有快速支出';
+  const j=parseFloat(document.getElementById('qeJpy').value)||0;
+  document.getElementById('qeConv').textContent=j?('¥'+j.toLocaleString()+' ≈ HK$'+(j*rate).toFixed(0)):'';
+ }
+ window.addQuickExpense=function(){
+  const title=(document.getElementById('qeTitle').value||'支出').trim().slice(0,60);
+  const jpy=Math.round(parseFloat(document.getElementById('qeJpy').value)||0);
+  if(jpy<=0||jpy>10000000){alert('請輸入正確日元金額');return}
+  items.push({title,jpy,at:new Date().toISOString()}); if(items.length>500)items=items.slice(-500);
+  try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}
+  document.getElementById('qeTitle').value='';document.getElementById('qeJpy').value='';render();
+ };
+ ['qeJpy','qeRate'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+ function tick(){
+  const dep=new Date('2026-12-22T08:30:00+08:00'), ret=new Date('2026-12-27T20:40:00+08:00'), now=new Date();
+  const el=document.getElementById('tripCountdown');
+  if(now<dep){const d=Math.floor((dep-now)/864e5),h=Math.floor((dep-now)%864e5/36e5);el.textContent='仲有 '+d+' 日 '+h+' 小時出發'}
+  else if(now<ret){el.textContent='旅行進行中 ❄️'}
+  else el.textContent='旅程完成 🎉';
+ }
+ tick(); setInterval(tick,60000); render();
+})();
+</script>
 </body>
 </html>
