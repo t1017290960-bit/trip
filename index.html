@@ -547,7 +547,7 @@ function copyText(txt,lbl='內容'){if(!txt)return;if(navigator.clipboard?.write
 function fbCopy(txt,lbl){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast(`✓ 已複製${lbl}`)}
 
 let liveRates={HKD:0.0510,TWD:0.2100,USD:0.0065},rateLastUpdatedText='',currentCurrency='HKD',currentFilterDay=1;
-const PLAN_VERSION='2026-12-16-priority-list-v4';
+const PLAN_VERSION='2026-12-16-youtube-merged-v5';
 const defaultItineraryData=[
   {
     "day": 1,
@@ -622,7 +622,7 @@ const defaultItineraryData=[
         "id": "d2-2",
         "time": "10:05–11:10",
         "title": "北海道神宮 ＆ 圓山公園雪景",
-        "desc": "二條市場附近搭地鐵／步行轉乘去圓山公園站，再步行入神宮。雪地參道慢慢行，預留影相時間。",
+        "desc": "二條市場附近搭地鐵／步行轉乘去圓山公園站，再步行入神宮。雪地參道慢慢行，預留影相時間。境內六花亭神宮茶屋（9:00–16:00左右）可食現烤「判官さま」蕎麥紅豆餅，順路唔使加站；森彥咖啡圓山本店只喺 Toriton 排隊太長／有空檔先去，唔好影響白色戀人。",
         "addr": "〒064-8505 北海道札幌市中央区宮ヶ丘474",
         "type": "view",
         "costJpy": 500,
@@ -666,7 +666,7 @@ const defaultItineraryData=[
         "id": "d2-6",
         "time": "19:30–20:30",
         "title": "晚餐主線：札幌拉麵 輝風（薄野店）",
-        "desc": "藻岩山回薄野直接食輝風，營業至翌05:00（金土祝前日至06:00）。確認湯底同配料無羊肉／內臟。排隊太長／太攰，先改同區24小時味噌拉麵山岡家薄野店（南5条西4丁目7-6，薄野站步行約1分鐘）後備，唔好同晚食兩碗。",
+        "desc": "藻岩山回薄野直接食輝風，營業至翌05:00（金土祝前日至06:00）。確認湯底同配料無羊肉／內臟。排隊太長／太攰，先改同區24小時味噌拉麵山岡家薄野店（南5条西4丁目7-6，薄野站步行約1分鐘）後備，唔好同晚食兩碗。飯後仲有胃口，可去附近夜芭菲ななかま堂（南4条西5丁目10 第4藤井ビル2F，18:00–24:00）食札幌締めパフェ；要攞整理券，等太耐就跳過。",
         "addr": "〒064-0805 北海道札幌市中央区南5条西3丁目1 大松ビル1F",
         "type": "food",
         "costJpy": 1300,
@@ -781,7 +781,7 @@ const defaultItineraryData=[
         "id": "d4-3",
         "time": "15:30–17:15",
         "title": "下午主線：Montbell 大通店 ＋ Sapporo PARCO",
-        "desc": "先 Montbell 買防寒／戶外用品，再步行去 PARCO，兩間都喺大通／狸小路一帶，順路唔回頭。AOAO SAPPORO 只作唔想購物時後備，唔同日硬塞。退稅品店內先付含稅價，保留單據同物品到離境海關確認。",
+        "desc": "先 Montbell 買防寒／戶外用品，再步行去 PARCO，兩間都喺大通／狸小路一帶，順路唔回頭。有興趣先順路睇 HUMAN MADE SAPPORO（南3条西3丁目16-2，11:00–19:00）同 BARISTART COFFEE 臨時店（南3条西5丁目14 三条美松ビル2F，10:00–18:00）飲北海道牛奶拿鐵；兩樣都係可選，唔好壓縮 Montbell／PARCO 主線。AOAO SAPPORO 只作唔想購物時後備，唔同日硬塞。退稅品店內先付含稅價，保留單據同物品到離境海關確認。",
         "addr": "札幌市中央区大通・南2条西3丁目一帶",
         "type": "shop",
         "costJpy": 0,
@@ -863,7 +863,7 @@ const defaultItineraryData=[
         "id": "d6-1",
         "time": "09:15–11:15",
         "title": "退房寄行李 ➔ Stellar Place／大丸最後購物（限時主線）",
-        "desc": "09:15退房並寄行李喺酒店，搭地鐵去札幌站，先行 Stellar Place、再大丸補未買清單；11:15硬性離開、11:30回酒店攞行李。買唔切就留返機場安檢後買，唔好拖到遲出發影響退稅確認。",
+        "desc": "09:15退房並寄行李喺酒店，搭地鐵去札幌站，先行 Stellar Place、再大丸補未買清單；大丸8F Pokémon Center Sapporo（10:00–20:00）只喺清單買完仲有時間先入，卡包可能限購／抽選，唔好排隊。11:15硬性離開、11:30回酒店攞行李。買唔切就留返機場安檢後買，唔好拖到遲出發影響退稅確認。",
         "addr": "〒060-0005 北海道札幌市中央区北5条西4丁目7",
         "type": "shop",
         "costJpy": 0,
@@ -1070,6 +1070,42 @@ const defaultSouvenirList=[
     "bag": "checked",
     "source": "原手冊",
     "note": "液體／凝膠放託運或安檢後免稅袋，唔好手提散裝"
+  },
+  {
+    "id": "s-11",
+    "title": "LuLuLun 面膜／痘痘貼（按需要）",
+    "shop": "狸小路 Donki",
+    "day": "D1 12/22",
+    "qty": 1,
+    "price": 0,
+    "where": "city",
+    "bag": "checked",
+    "source": "YouTube 3jj4MeLpRdg",
+    "note": "D1 Donki順手買，唔使專程；液體／凝膠回程託運"
+  },
+  {
+    "id": "s-12",
+    "title": "Pokémon Center 札幌限定商品／卡包（按需要）",
+    "shop": "大丸札幌店 8F",
+    "day": "D6 12/27",
+    "qty": 1,
+    "price": 0,
+    "where": "city",
+    "bag": "carry",
+    "source": "YouTube YT66awQqIgY",
+    "note": "10:00開門；11:15硬性離開，排隊／抽選就跳過"
+  },
+  {
+    "id": "s-13",
+    "title": "北菓樓泡芙／焦糖布甸（即食）",
+    "shop": "新千歲機場",
+    "day": "D6 12/27",
+    "qty": 1,
+    "price": 0,
+    "where": "airport",
+    "bag": "carry",
+    "source": "YouTube XBQyeBm1E64",
+    "note": "安檢後有時間先買即食，唔好影響登機"
   }
 ];
 let customSouvenirs=[],checkedSouvenirs=new Set(),currentSouvenirFilter='all';
@@ -1127,7 +1163,7 @@ function renderBingo(){
 const defaultBookings=[
   {
     "id": "bk-1",
-    "label": "🍽️ 12/25 聖誕晚餐（Hanagi／きらく，未揀未訂）",
+    "label": "🍽️ 12/25 聖誕晚餐（Hanagi／きらく／冰雪之門，未揀未訂）",
     "ref": "",
     "time": "12/25 約18:30（待揀）",
     "note": "預算¥8,000–15,000/人；訂前再核實套餐、時段、取消條款"
@@ -1200,18 +1236,22 @@ const realMapSpots=[
   {id:'m-shiroi',day:2,cat:'view',name:'🏰 白色戀人觀光工廠',lat:43.0886,lng:141.2706,addr:'〒063-0052 札幌市西区宮の沢2条2丁目11-36',note:'D2 13:30–16:20；付費區最後入場16:30，燈飾16:00開始'},
   {id:'m-moiwa',day:2,cat:'view',name:'🌃 藻岩山纜車 ＆ 山頂展望台',lat:43.0226,lng:141.3224,addr:'〒064-0942 札幌市中央区伏見5丁目3-7',note:'D2 17:20–18:50；冬季11:00–22:00，惡劣天氣停駛'},
   {id:'m-kifu',day:2,cat:'food',name:'🍜 札幌拉麵 輝風（薄野店）',lat:43.0548,lng:141.3542,addr:'〒064-0805 札幌市中央区南5条西3丁目1 大松ビル1F',note:'D2 19:30 主線；營業至翌05:00（金土祝前日至06:00）'},
+  {id:'m-nanakama',day:2,cat:'food',name:'🍨 夜芭菲 ななかま堂（可選）',lat:43.0555,lng:141.3505,addr:'札幌市中央区南4条西5丁目10 第4藤井ビル2F',note:'D2 輝風後可選；18:00–24:00，整理券等太耐就跳過'},
   {id:'m-orgel',day:3,cat:'view',name:'🎶 小樽音樂盒堂本館 ＆ 堺町通',lat:43.1904,lng:141.0076,addr:'〒047-0015 小樽市住吉町4-1',note:'D3 09:55 南小樽入，堺町通向北行'},
   {id:'m-canal',day:3,cat:'view',name:'🕯️ 小樽運河（淺草橋煤氣燈點燈）',lat:43.1977,lng:141.0017,addr:'〒047-0007 小樽市港町5',note:'D3 15:50–17:05 黃昏藍調同點燈'},
   {id:'m-tokuju',day:3,cat:'food',name:'🥩 焼肉徳寿 しんら亭（白老牛燒肉）',lat:43.0566,lng:141.3507,addr:'〒060-0063 札幌市中央区南3条西5丁目14 2F',note:'D3 約18:30 主線；德壽主打白老牛，一店滿足兩項；未確認訂位'},
   {id:'m-nikumasu',day:3,cat:'food',name:'🐑 焼肉肉ます（同行者成吉思汗可選）',lat:43.0565,lng:141.3510,addr:'〒060-0063 札幌市中央区南3条西5丁目1-1 NORBESA 1F',note:'D3 德壽替代：白老牛＋網焼きジンギスカン約¥1,780；17:00–24:00，分開烤網／夾'},
   {id:'m-jozankei',day:4,cat:'view',name:'♨️ 定山溪溫泉（廚翠山 / 翠山亭）',lat:42.9669,lng:141.1645,addr:'〒061-2303 札幌市南区定山渓温泉西3丁目105',note:'D4 08:15–14:45 暫定；私人風呂／巴士待訂'},
+  {id:'m-humanmade',day:4,cat:'shop',name:'👕 HUMAN MADE SAPPORO（可選）',lat:43.0569,lng:141.3532,addr:'札幌市中央区南3条西3丁目16-2 THE KNOT SAPPORO 1F',note:'D4 購物順路可選；11:00–19:00'},
+  {id:'m-baristart',day:4,cat:'food',name:'☕ BARISTART COFFEE（可選）',lat:43.0565,lng:141.3508,addr:'札幌市中央区南3条西5丁目14 三条美松ビル2F',note:'D4 購物中途可選；10:00–18:00，臨時店位置出發前再確認'},
   {id:'m-aoao',day:4,cat:'view',name:'🐧 AOAO SAPPORO 都市水族館',lat:43.0575,lng:141.3536,addr:'〒060-0062 札幌市中央区南2条西3丁目20 moyuk 4-6F',note:'D4 15:30 下午同Montbell購物二選一'},
   {id:'m-xmas-dinner',day:4,cat:'food',name:'🍽️ 聖誕晚餐待揀（Hanagi／きらく／冰雪之門）',lat:43.0550,lng:141.3535,addr:'札幌市中央区薄野・市中心（待揀餐廳）',note:'D4 約18:30；未揀、未訂，座標只係薄野大概位置'},
   {id:'m-hyousetsu',day:4,cat:'food',name:'🦀 冰雪之門（蟹料理）',lat:43.0549,lng:141.3563,addr:'〒064-0805 札幌市中央区南5条西2丁目8-10',note:'D4 聖誕晚餐候選；12月晚市16:30–22:30、料理LO20:30，要求唔加蟹味噌'},
   {id:'m-cheese',day:5,cat:'food',name:'🧀 富良野起司工房',lat:43.3193,lng:142.3934,addr:'〒076-0013 富良野市中五区',note:'D5 只喺一日團有包先去，唔自行加站'},
   {id:'m-biei',day:5,cat:'view',name:'❄️ 美瑛白鬚瀑布 ＆ 白金青池',lat:43.4743,lng:142.6391,addr:'〒071-0235 上川郡美瑛町白金',note:'D5 跟一日團停站，時間以訂單為準'},
   {id:'m-ningle',day:5,cat:'view',name:'🌲 富良野森林精靈露台',lat:43.3218,lng:142.3565,addr:'〒076-8511 富良野市中御料（新富良野王子飯店）',note:'D5 黃昏跟團停站，唔好錯過集合'},
-  {id:'m-stellar',day:6,cat:'shop',name:'🛍️ JR Tower Stellar Place ＆ 大丸札幌店',lat:43.0678,lng:141.3496,addr:'〒060-0005 札幌市中央区北5条西4丁目7',note:'D6 09:15–11:15 限時主線；11:15硬性離開，11:45離開酒店去機場'}
+  {id:'m-stellar',day:6,cat:'shop',name:'🛍️ JR Tower Stellar Place ＆ 大丸札幌店',lat:43.0678,lng:141.3496,addr:'〒060-0005 札幌市中央区北5条西4丁目7',note:'D6 09:15–11:15 限時主線；11:15硬性離開，11:45離開酒店去機場'},
+  {id:'m-pokemon',day:6,cat:'shop',name:'⚡ Pokémon Center Sapporo（可選）',lat:43.0675,lng:141.3492,addr:'札幌市中央区北5条西4丁目7 大丸札幌店8F',note:'D6 10:00–20:00；清單買完有時間先入，唔排隊'}
 ];
 let leafletMap=null,leafletTileLayer=null,leafletMarkersLayer=null,currentMapDay='all',currentMapProvider='esri_street',currentMapRegion='sapporo',tileErrorCount=0;
 const tileProviders={
