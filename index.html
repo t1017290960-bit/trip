@@ -26,6 +26,254 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 .leaflet-popup-tip{background:#3E3A39!important}
 .custom-pin-badge{display:flex;align-items:center;justify-content:center;border:2.5px solid #3E3A39;border-radius:9999px;font-weight:900;font-size:11px;color:#3E3A39;box-shadow:2px 2px 0 #3E3A39}
 </style>
+<style>
+/* offline-fallback: layout utilities duplicated inline so the handbook stays readable with no network (Tailwind CDN sheet, when loaded, overrides these identical values) */
+*,::before,::after{box-sizing:border-box}
+body{margin:0}
+h1,h2,h3,h4,h5,h6,p,ul,ol,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:transparent;border:0;padding:0}
+a{color:inherit;text-decoration:inherit}
+img,svg,video{display:block;max-width:100%}
+input,select,textarea{background:#fff}
+.absolute{position:absolute}
+.antialiased{-webkit-font-smoothing:antialiased}
+.backdrop-blur-sm{backdrop-filter:blur(4px)}
+.bg-\[\#3E3A39\]{background-color:#3E3A39}
+.bg-\[\#3E3A39\]\/75{background-color:rgba(62,58,57,0.75)}
+.bg-\[\#3E3A39\]\/85{background-color:rgba(62,58,57,0.85)}
+.bg-\[\#A8D3E6\]{background-color:#A8D3E6}
+.bg-\[\#B9DAA5\]{background-color:#B9DAA5}
+.bg-\[\#E2D9F3\]{background-color:#E2D9F3}
+.bg-\[\#EAF4E3\]{background-color:#EAF4E3}
+.bg-\[\#EAF4F8\]{background-color:#EAF4F8}
+.bg-\[\#F2A497\]{background-color:#F2A497}
+.bg-\[\#F4F9FB\]{background-color:#F4F9FB}
+.bg-\[\#F6D27A\]{background-color:#F6D27A}
+.bg-\[\#FFF3CD\]{background-color:#FFF3CD}
+.bg-\[\#FFF3CF\]{background-color:#FFF3CF}
+.bg-\[\#FFF9EC\]{background-color:#FFF9EC}
+.bg-\[\#FFFCF6\]{background-color:#FFFCF6}
+.bg-\[\#FFFCF6\]\/95{background-color:rgba(255,252,246,0.95)}
+.bg-white{background-color:#fff}
+.block{display:block}
+.border{border-width:1px;border-style:solid}
+.border-2{border-width:2px;border-style:solid}
+.border-\[\#3E3A39\]{border-color:#3E3A39}
+.border-\[\#3E3A39\]\/20{border-color:rgba(62,58,57,0.2)}
+.border-\[\#3E3A39\]\/30{border-color:rgba(62,58,57,0.3)}
+.border-\[2px\]{border-width:2px;border-style:solid}
+.border-\[3px\]{border-width:3px;border-style:solid}
+.border-b-\[2px\]{border-bottom-width:2px;border-bottom-style:solid}
+.border-b-\[3px\]{border-bottom-width:3px;border-bottom-style:solid}
+.border-t-\[2px\]{border-top-width:2px;border-top-style:solid}
+.border-t-\[3px\]{border-top-width:3px;border-top-style:solid}
+.bottom-5{bottom:1.25rem}
+.col-span-2{grid-column:span 2/span 2}
+.cursor-pointer{cursor:pointer}
+.fixed{position:fixed}
+.flex{display:flex}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.focus\:outline-none:focus{outline:none}
+.font-black{font-weight:900}
+.font-bold{font-weight:700}
+.gap-1{gap:0.25rem}
+.gap-1\.5{gap:0.375rem}
+.gap-2{gap:0.5rem}
+.gap-2\.5{gap:0.625rem}
+.gap-3{gap:0.75rem}
+.gap-3\.5{gap:0.875rem}
+.gap-4{gap:1.0rem}
+.grid{display:grid}
+.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.h-2\.5{height:0.625rem}
+.h-24{height:6.0rem}
+.h-28{height:7.0rem}
+.h-3{height:0.75rem}
+.h-3\.5{height:0.875rem}
+.h-4{height:1.0rem}
+.h-9{height:2.25rem}
+.h-\[430px\]{height:430px}
+.h-auto{height:auto}
+.h-full{height:100%}
+.hidden{display:none}
+.hover\:bg-\[\#A8D3E6\]:hover{background-color:#A8D3E6}
+.hover\:bg-\[\#B9DAA5\]:hover{background-color:#B9DAA5}
+.hover\:bg-\[\#F2A497\]:hover{background-color:#F2A497}
+.hover\:bg-\[\#F6D27A\]:hover{background-color:#F6D27A}
+.hover\:bg-\[\#FFF3CF\]:hover{background-color:#FFF3CF}
+.hover\:bg-\[\#FFFCF6\]:hover{background-color:#FFFCF6}
+.hover\:bg-\[\#FFFDF9\]:hover{background-color:#FFFDF9}
+.hover\:text-\[\#3E3A39\]:hover{color:#3E3A39}
+.hover\:text-\[\#F2A497\]:hover{color:#F2A497}
+.hover\:underline:hover{text-decoration:underline}
+.inline-flex{display:inline-flex}
+.inset-0{inset:0}
+.items-center{align-items:center}
+.items-end{align-items:flex-end}
+.items-start{align-items:flex-start}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.justify-end{justify-content:flex-end}
+.leading-relaxed{line-height:1.625}
+.max-h-56{max-height:14.0rem}
+.max-w-2xl{max-width:42rem}
+.max-w-4xl{max-width:56rem}
+.max-w-\[260px\]{max-width:260px}
+.mb-0{margin-bottom:0}
+.mb-1{margin-bottom:0.25rem}
+.mb-2{margin-bottom:0.5rem}
+.mb-3{margin-bottom:0.75rem}
+.mb-4{margin-bottom:1.0rem}
+@media(min-width:768px){.md\:flex-row{flex-direction:row}}
+@media(min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:768px){.md\:w-56{width:14.0rem}}
+@media(min-width:768px){.md\:w-64{width:16.0rem}}
+.min-h-\[82px\]{min-height:82px}
+.min-h-screen{min-height:100vh}
+.min-w-0{min-width:0}
+.min-w-\[130px\]{min-width:130px}
+.min-w-\[160px\]{min-width:160px}
+.min-w-\[180px\]{min-width:180px}
+.ml-auto{margin-left:auto}
+.mr-1{margin-right:0.25rem}
+.mt-0\.5{margin-top:0.125rem}
+.mt-1{margin-top:0.25rem}
+.mt-2{margin-top:0.5rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.opacity-60{opacity:.6}
+.opacity-70{opacity:.7}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.overflow-y-auto{overflow-y:auto}
+.p-0\.5{padding:0.125rem}
+.p-1{padding:0.25rem}
+.p-2{padding:0.5rem}
+.p-2\.5{padding:0.625rem}
+.p-3{padding:0.75rem}
+.p-3\.5{padding:0.875rem}
+.p-4{padding:1.0rem}
+.p-5{padding:1.25rem}
+.p-6{padding:1.5rem}
+.pb-1{padding-bottom:0.25rem}
+.pb-2{padding-bottom:0.5rem}
+.pb-3{padding-bottom:0.75rem}
+.pt-0\.5{padding-top:0.125rem}
+.pt-1{padding-top:0.25rem}
+.pt-2{padding-top:0.5rem}
+.pt-3{padding-top:0.75rem}
+.px-1{padding-left:0.25rem;padding-right:0.25rem}
+.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}
+.px-4{padding-left:1.0rem;padding-right:1.0rem}
+.py-0{padding-top:0;padding-bottom:0}
+.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-4{padding-top:1.0rem;padding-bottom:1.0rem}
+.relative{position:relative}
+.right-3{right:0.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:.5rem}
+.rounded-xl{border-radius:.75rem}
+.select-none{user-select:none}
+.self-start{align-self:flex-start}
+.shadow-lg{box-shadow:0 10px 15px rgba(0,0,0,.1)}
+.shrink-0{flex-shrink:0}
+@media(min-width:640px){.sm\:flex-row{flex-direction:row}}
+@media(min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:640px){.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:640px){.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:640px){.sm\:inline{display:inline}}
+@media(min-width:640px){.sm\:items-center{align-items:center}}
+@media(min-width:640px){.sm\:justify-between{justify-content:space-between}}
+@media(min-width:640px){.sm\:max-w-md{max-width:28rem}}
+@media(min-width:640px){.sm\:p-3{padding:0.75rem}}
+@media(min-width:640px){.sm\:p-7{padding:1.75rem}}
+@media(min-width:640px){.sm\:p-8{padding:2.0rem}}
+@media(min-width:640px){.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}}
+@media(min-width:640px){.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}
+@media(min-width:640px){.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}
+@media(min-width:640px){.sm\:text-xs{font-size:.75rem;line-height:1rem}}
+.space-x-1\.5>:not([hidden])~:not([hidden]){margin-left:0.375rem}
+.space-x-2>:not([hidden])~:not([hidden]){margin-left:0.5rem}
+.space-x-2\.5>:not([hidden])~:not([hidden]){margin-left:0.625rem}
+.space-y-1>:not([hidden])~:not([hidden]){margin-top:0.25rem}
+.space-y-1\.5>:not([hidden])~:not([hidden]){margin-top:0.375rem}
+.space-y-2>:not([hidden])~:not([hidden]){margin-top:0.5rem}
+.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:0.625rem}
+.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}
+.space-y-4>:not([hidden])~:not([hidden]){margin-top:1.0rem}
+.space-y-5>:not([hidden])~:not([hidden]){margin-top:1.25rem}
+.space-y-6>:not([hidden])~:not([hidden]){margin-top:1.5rem}
+.sticky{position:sticky}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-\[\#3E3A39\]{color:#3E3A39}
+.text-\[\#3E3A39\]\/30{color:rgba(62,58,57,0.3)}
+.text-\[\#3E3A39\]\/40{color:rgba(62,58,57,0.4)}
+.text-\[\#3E3A39\]\/50{color:rgba(62,58,57,0.5)}
+.text-\[\#3E3A39\]\/60{color:rgba(62,58,57,0.6)}
+.text-\[\#3E3A39\]\/70{color:rgba(62,58,57,0.7)}
+.text-\[\#3E3A39\]\/75{color:rgba(62,58,57,0.75)}
+.text-\[\#3E3A39\]\/80{color:rgba(62,58,57,0.8)}
+.text-\[\#3E3A39\]\/85{color:rgba(62,58,57,0.85)}
+.text-\[\#3E3A39\]\/90{color:rgba(62,58,57,0.9)}
+.text-\[\#55764A\]{color:#55764A}
+.text-\[\#8A681E\]{color:#8A681E}
+.text-\[\#B65F53\]{color:#B65F53}
+.text-\[\#F2A497\]{color:#F2A497}
+.text-\[\#F6D27A\]{color:#F6D27A}
+.text-\[\#FFFCF6\]{color:#FFFCF6}
+.text-\[10px\]{font-size:10px}
+.text-\[11px\]{font-size:11px}
+.text-\[9px\]{font-size:9px}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-center{text-align:center}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-right{text-align:right}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-xs{font-size:.75rem;line-height:1rem}
+.top-0{top:0}
+.top-3{top:0.75rem}
+.tracking-wide{letter-spacing:.025em}
+.transition{transition:all .15s ease}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-2\.5{width:0.625rem}
+.w-24{width:6.0rem}
+.w-28{width:7.0rem}
+.w-3{width:0.75rem}
+.w-9{width:2.25rem}
+.w-full{width:100%}
+.z-10{z-index:10}
+.z-50{z-index:50}
+.-translate-x-1\/2{transform:translateX(-50%)}
+.border-\[1\.5px\]{border-width:1.5px;border-style:solid}
+.border-dashed{border-style:dashed}
+.duration-300{transition-duration:.3s}
+.leading-snug{line-height:1.375}
+.left-1\/2{left:50%}
+.list-disc{list-style-type:disc}
+.list-inside{list-style-position:inside}
+.max-w-lg{max-width:32rem}
+.opacity-75{opacity:.75}
+.transition-all{transition:all .15s ease}
+.z-\[100\]{z-index:100}
+.z-\[120\]{z-index:120}
+@media(min-width:640px){.sm\:self-auto{align-self:auto}}
+::selection{background:#F6D27A;color:#3E3A39}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#F6D27A] selection:text-[#3E3A39]">
 <header class="sticky top-0 z-50 bg-[#FFFCF6]/95 backdrop-blur-sm border-b-[3px] border-[#3E3A39]">
@@ -83,9 +331,9 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
   <div class="ink-box-sm p-3">🏨 Smile Hotel Susukino Minami<br>5晚・2人・薄野</div>
   <div class="ink-box-sm p-3">🚆 JR Rapid Airport<br>新千歲→札幌站→地鐵薄野，約50–60分鐘</div>
  </div>
- <div class="text-xs font-bold bg-[#FFF3CD] border-2 border-[#3E3A39] rounded-xl p-3">⏳ 待確認：12月25日Trip.com點燈團待訂（花城晚餐已取消）・Japan eSIM 未買（最好12月21日前裝好）・HX690網上check-in已開</div>
+ <div class="text-xs font-bold bg-[#FFF3CD] border-2 border-[#3E3A39] rounded-xl p-3">⏳ 出發前待確認：MEGUMI 24號19:30訂位・25號點燈團集合地點（睇Trip.com確認信，提前15分鐘到）・HX690網上check-in／Visit Japan Web QR</div>
  <details class="ink-box-sm p-3"><summary class="font-black cursor-pointer">🌨️ 天氣・打包重點</summary><p class="text-xs font-bold mt-2 leading-relaxed">12月下旬札幌平均高約0.9°C、低約−5°C，常落雪。防水防滑雪靴、保暖底衫、羽絨、手套冷帽、暖包、潤唇膏。詳細打包清單喺下面分頁，12月20日再睇預報。</p></details>
- <details class="ink-box-sm p-3"><summary class="font-black cursor-pointer">🍜 想食清單</summary><p class="text-xs font-bold mt-2 leading-relaxed">湯咖喱、味噌拉麵、海鮮丼、壽司、燒肉（避開羊肉／內臟）、聖誕晚餐待揀。IG清單冇確認札幌店，唔好當已訂。</p></details>
+ <details class="ink-box-sm p-3"><summary class="font-black cursor-pointer">🍜 想食清單</summary><p class="text-xs font-bold mt-2 leading-relaxed">湯咖喱、味噌拉麵、海鮮丼、壽司、燒肉（避開羊肉／內臟）。25號點燈團22:00先返札幌，聖誕晚餐已取消。IG清單冇確認札幌店，唔好當已訂。</p></details>
  <div class="ink-box-sm p-3 space-y-2">
   <div class="font-black">💴 快速記支出・日元換算</div>
   <div class="flex gap-2 flex-wrap"><input id="qeTitle" placeholder="項目（例：拉麵）" class="border-2 border-[#3E3A39] rounded-xl px-3 py-2 text-base flex-1 min-w-[130px]"><input id="qeJpy" type="number" inputmode="numeric" placeholder="¥" class="border-2 border-[#3E3A39] rounded-xl px-3 py-2 text-base w-28"><button class="ink-btn px-4 py-2 bg-[#A8D3E6]" onclick="addQuickExpense()">記低</button></div>
@@ -138,7 +386,7 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 <div class="bg-white p-2.5 rounded-xl border-[2px] border-[#3E3A39]"><span class="text-[10px] text-[#3E3A39]/60 block">機票 + 20kg行李</span><span class="font-black text-sm text-[#3E3A39]">HK$7,100 / 人</span><span class="text-[10px] text-[#3E3A39]/70 block">兩人總額 HK$14,200</span></div>
 <div class="bg-white p-2.5 rounded-xl border-[2px] border-[#3E3A39]"><span class="text-[10px] text-[#3E3A39]/60 block">5晚酒店住宿</span><span class="font-black text-sm text-[#3E3A39]">HK$2,443.5 / 人</span><span class="text-[10px] text-[#3E3A39]/70 block">兩人總額 HK$4,887</span></div>
 <div class="bg-white p-2.5 rounded-xl border-[2px] border-[#3E3A39]"><span class="text-[10px] text-[#3E3A39]/60 block">已兌換現金預算</span><span class="font-black text-sm text-[#B65F53]">HK$10,000</span><span class="text-[10px] text-[#3E3A39]/70 block">約 ¥195,000 日圓</span></div>
-<div class="bg-[#FFF3CF] p-2.5 rounded-xl border-[2px] border-[#3E3A39]"><span class="text-[10px] text-[#3E3A39]/60 block">連換錢總預算</span><span class="font-black text-sm text-[#3E3A39]">HK$19,543.5</span><span class="text-[10px] text-[#3E3A39]/70 block">待補：電話卡 / eSIM</span></div>
+<div class="bg-[#FFF3CF] p-2.5 rounded-xl border-[2px] border-[#3E3A39]"><span class="text-[10px] text-[#3E3A39]/60 block">連換錢總預算</span><span class="font-black text-sm text-[#3E3A39]">HK$19,543.5</span><span class="text-[10px] text-[#3E3A39]/70 block">日本上網：自己搞掂</span></div>
 </div>
 <div class="bg-white p-3 rounded-xl border-[2px] border-[#3E3A39] space-y-1.5 text-[11px] font-bold">
 <div class="font-black text-xs text-[#3E3A39] flex items-center gap-1.5"><span>📌 已為您編入行程的必去購物 ＆ 美食清單：</span></div>
@@ -152,10 +400,10 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍜 信玄拉麵 (D5午餐主線)／山岡家 (24小時後備)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍛 忍者湯咖哩 (D1主線，Suage+後備)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🥩 平安夜燒肉 MEGUMI 全席禁煙 (D3，待訂19:30)</span>
-<span class="ink-tag text-[10px] bg-[#FFF3CF]">🦀 冰雪之門蟹料理 (D4聖誕晚餐候選)</span>
-<span class="ink-tag text-[10px] bg-[#FFF3CF]">🐑 成吉思汗羊肉 (D3同行者可選，肉ます)</span>
+<span class="ink-tag text-[10px] bg-[#FFF3CF]">🌲 25號點燈團已訂 (D4 11:20–22:00)</span>
+<span class="ink-tag text-[10px] bg-[#FFF3CF]">🐑 成吉思汗羊肉 (D3同行者喺MEGUMI單點)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🎀 Otaru Kitty Cafe (D3)</span>
-<span class="ink-tag text-[10px] bg-[#FFF3CF]">🍽️ 聖誕晚餐：花城19:30待確認 (D4，未訂)</span>
+<span class="ink-tag text-[10px] bg-[#FFF3CF]">🎄 聖誕晚餐已取消，25號跟點燈團 (D4)</span>
 </div>
 <p class="text-[10px] text-[#B65F53] pt-0.5">※ 優先清單已去重排入：德壽しんら亭24號已冇位，肉ます全席吸煙唔啱（Choi介意煙味），平安夜改MEGUMI南8条店全席禁煙、只訂座位單點避羊肉／內臟；三間拉麵分開 D2輝風、D5午餐信玄，山岡家24小時作後備。</p>
 </div>
@@ -195,7 +443,7 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 <div class="flex items-center space-x-1.5 overflow-x-auto hide-scrollbar py-1">
 <button onclick="setMapDay('all')" id="mapbtn-all" class="ink-btn px-3 py-1.5 text-xs bg-[#F6D27A] text-[#3E3A39] shrink-0">⭐ 全部地點</button>
 <button onclick="setMapDay(1)" id="mapbtn-1" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D1 機場・大通・薄野</button>
-<button onclick="setMapDay(2)" id="mapbtn-2" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D2 二條・圓山・白色戀人・藻岩山</button>
+<button onclick="setMapDay(2)" id="mapbtn-2" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D2 二條・圓山・購物</button>
 <button onclick="setMapDay(3)" id="mapbtn-3" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D3 小樽運河・堺町通</button>
 <button onclick="setMapDay(4)" id="mapbtn-4" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D4 富良野點燈團</button>
 <button onclick="setMapDay(5)" id="mapbtn-5" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D5 圓山動物園・市區購物</button>
@@ -465,10 +713,10 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 <svg class="w-full md:w-56 h-28 shrink-0" viewBox="0 0 240 120" fill="none"><path d="M120 105C70 70 30 50 30 28C30 12 44 4 58 4C72 4 92 14 120 38C148 14 168 4 182 4C196 4 210 12 210 28C210 50 170 70 120 105Z" fill="#FFF3CF" stroke="#3E3A39" stroke-width="3"/><circle cx="95" cy="85" r="18" fill="#FFF" stroke="#3E3A39" stroke-width="3"/><circle cx="95" cy="62" r="13" fill="#FFF" stroke="#3E3A39" stroke-width="3"/><polygon points="90,49 100,49 98,40 92,40" fill="#3E3A39"/><line x1="86" y1="49" x2="104" y2="49" stroke="#3E3A39" stroke-width="3"/><circle cx="91" cy="60" r="1.5" fill="#3E3A39"/><circle cx="99" cy="60" r="1.5" fill="#3E3A39"/><path d="M90 73C95 76 100 76 105 73" stroke="#A8D3E6" stroke-width="4" stroke-linecap="round"/><circle cx="145" cy="85" r="18" fill="#FFF" stroke="#3E3A39" stroke-width="3"/><circle cx="145" cy="62" r="13" fill="#FFF" stroke="#3E3A39" stroke-width="3"/><circle cx="141" cy="60" r="1.5" fill="#3E3A39"/><circle cx="149" cy="60" r="1.5" fill="#3E3A39"/><path d="M140 73C145 76 150 76 155 73" stroke="#F2A497" stroke-width="4" stroke-linecap="round"/><circle cx="154" cy="52" r="4" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/><path d="M120 55Q120 50 115 50Q112 50 112 53Q112 57 120 63Q128 57 128 53Q128 50 125 50Q120 50 120 55Z" fill="#F2A497" stroke="#3E3A39" stroke-width="1.5"/></svg>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-<div class="ink-box-sm bg-white p-4 space-y-2"><div class="flex items-center justify-between"><span class="ink-tag text-xs bg-[#F2A497] text-[#3E3A39]">浪漫首選 No.1</span><span class="text-xs font-black text-[#3E3A39]">富良野・美瑛白天團</span></div><h3 class="font-black text-base text-[#3E3A39]">聖誕正日雪國一日遊</h3><p class="text-xs text-[#3E3A39]/80 font-bold leading-relaxed">12/25首選早返團：旭山動物園、美瑛聖誕樹、白鬚瀑布、精靈露台，預定18:00返札幌，19:30去花城食聖誕晚餐（兩樣都未訂，待 Choi 確認）。</p><div class="bg-[#FFF3CF] p-2 rounded-xl text-[11px] font-bold text-[#3E3A39]">💡 <strong>2026-12-16晚核實：</strong>KKday 536541／Klook 110247 12/25 2位均可選，¥9,000/位，預定18:00大通／札幌站解散；青池唔係固定停站。KKday 19868有固定青池但18:40先返，配花城風險高。空位唔保證保留。</div></div>
-<div class="ink-box-sm bg-white p-4 space-y-2"><div class="flex items-center justify-between"><span class="ink-tag text-xs bg-[#A8D3E6] text-[#3E3A39]">星空夜景之巔</span><span class="text-xs font-black text-[#3E3A39]">日本新三大夜景</span></div><h3 class="font-black text-base text-[#3E3A39]">藻岩山山頂「THE JEWELS」法式餐廳</h3><p class="text-xs text-[#3E3A39]/80 font-bold leading-relaxed">位於海拔 531 公尺的藻岩山頂，整座玻璃圓頂餐廳飽覽全札幌市區璀璨星海燈火。品嚐北海道在地時令食材法式全餐（聖誕週年套餐約 ¥15,000/位），窗外就是日本新三大夜景。</p><div class="bg-[#FFF3CF] p-2 rounded-xl text-[11px] font-bold text-[#3E3A39]">💡 <strong>預約注意：</strong>聖誕檔期非常搶手，建議提早在官網搶訂窗邊情侶席座位！</div></div>
+<div class="ink-box-sm bg-white p-4 space-y-2"><div class="flex items-center justify-between"><span class="ink-tag text-xs bg-[#B9DAA5] text-[#3E3A39]">已訂</span><span class="text-xs font-black text-[#3E3A39]">Trip.com 點燈團</span></div><h3 class="font-black text-base text-[#3E3A39]">聖誕正日點燈團 11:20–22:00</h3><p class="text-xs text-[#3E3A39]/80 font-bold leading-relaxed">12/25已訂套票G：千代田牧場、美瑛聖誕樹、白鬚瀑布、青池點燈、森林精靈露台，冇動物園，22:00返札幌。集合地點睇Trip.com確認信，提前15分鐘到；團唔包餐，帶定小食同水。</p><div class="bg-[#FFF3CF] p-2 rounded-xl text-[11px] font-bold text-[#3E3A39]">💡 花城聖誕晚餐已取消，唔好再去訂；早午餐食飽先上車。</div></div>
+<div class="ink-box-sm bg-white p-4 space-y-2"><div class="flex items-center justify-between"><span class="ink-tag text-xs bg-[#A8D3E6] text-[#3E3A39]">平安夜黃昏</span><span class="text-xs font-black text-[#3E3A39]">現場問位</span></div><h3 class="font-black text-base text-[#3E3A39]">12/24 小樽運河黃昏點燈＋遊船現場問</h3><p class="text-xs text-[#3E3A39]/80 font-bold leading-relaxed">運河船24號日間同夜間網上全部不可預約；到小樽先去中央橋櫃位問即日位，有就搭16:30夜船，冇就照行運河睇點燈，唔影響19:30 MEGUMI晚餐。藻岩山同白色戀人工廠已按要求刪走，23號改行札幌Factory同狸小路／PARCO。</p></div>
 <div class="ink-box-sm bg-white p-4 space-y-2"><div class="flex items-center justify-between"><span class="ink-tag text-xs bg-[#F6D27A] text-[#3E3A39]">高空奢華盛宴</span><span class="text-xs font-black text-[#3E3A39]">市區頂樓浪漫</span></div><h3 class="font-black text-base text-[#3E3A39]">JR Tower 38F 展望室 ＆ MIKUNI 法餐</h3><p class="text-xs text-[#3E3A39]/80 font-bold leading-relaxed">就在札幌站上方！札幌日航酒店 9F 頂級法餐「MIKUNI SAPPORO」，用餐後牽手搭電梯直達 38 樓 T38 展望台，360 度俯瞰雪夜棋盤格街道，還有情侶專屬浪漫景觀座椅。</p></div>
-<div class="ink-box-sm bg-white p-4 space-y-2"><div class="flex items-center justify-between"><span class="ink-tag text-xs bg-[#B9DAA5] text-[#3E3A39]">待 Choi 揀</span><span class="text-xs font-black text-[#3E3A39]">未訂位</span></div><h3 class="font-black text-base text-[#3E3A39]">聖誕晚餐：花城19:30（未訂）</h3><p class="text-xs text-[#3E3A39]/80 font-bold leading-relaxed">2026-12-16 18:12–18:18核實：只有日本料理 花城（Premier Hotel TSUBAKI札幌3F，豐平區）12/25 2位有19:00／19:30可選，12月懷石¥9,000／¥13,000/位（含稅及服務費），同日取消100%、遲30分鐘聯絡唔到可能當取消。きらく19:00–20:30無位；冰雪之門網上12月不可選。未經 Choi 確認唔會訂位，訂前再核實空位。</p></div>
+<div class="ink-box-sm bg-white p-4 space-y-2"><div class="flex items-center justify-between"><span class="ink-tag text-xs bg-[#B9DAA5] text-[#3E3A39]">平安夜晚餐</span><span class="text-xs font-black text-[#3E3A39]">待訂19:30</span></div><h3 class="font-black text-base text-[#3E3A39]">12/24 MEGUMI南8条店（全席禁煙）</h3><p class="text-xs text-[#3E3A39]/80 font-bold leading-relaxed">德壽24號已冇位、肉ます全席吸煙唔揀。MEGUMI 12/21 11:12查24號2位19:00／19:30有位，建議訂19:30只訂座位單點，避開羊肉同內臟；同行者可單點成吉思汗。訂咗未確認前唔當已訂。</p></div>
 </div>
 <div class="ink-box p-4 bg-[#FFF3CF] space-y-3">
 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -494,8 +742,8 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 <div class="ink-box-sm bg-[#FFF3CF] p-4 space-y-2">
 <h3 class="font-black text-sm text-[#3E3A39] flex items-center gap-2"><i class="fa-solid fa-bus text-[#F2A497]"></i> 12/25 札幌前往富良野最佳交通方式</h3>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-[#3E3A39] font-bold">
-<div class="bg-white p-3 rounded-xl border-[2px] border-[#3E3A39]"><span class="ink-tag text-[10px] bg-[#F2A497] mb-1">唔建議照抄</span><h4 class="font-black text-sm">自由行好難一日串晒三地</h4><p class="text-[11px] text-[#3E3A39]/80 mt-1 leading-relaxed">札幌↔富良野單程約2.5小時，美瑛青池／白鬚瀑布同精靈露台之間冬季班次疏落；一日內再加起司工房好易趕唔切回程。未訂一日團前，呢日只係暫定方案。</p></div>
-<div class="bg-white p-3 rounded-xl border-[2px] border-[#3E3A39]"><span class="ink-tag text-[10px] bg-[#A8D3E6] mb-1">最省心選擇</span><h4 class="font-black text-sm">一日觀光巴士團（札幌出發接送）</h4><p class="text-[11px] text-[#3E3A39]/80 mt-1 leading-relaxed">首選早返團（未訂）：KKday 536541，07:30大通站31號出口或07:40札幌站北口集合，旭山動物園→美瑛聖誕樹→白鬚瀑布→精靈露台，預定18:00解散，¥9,000/位、包動物園門票、唔包餐，出發前2日可取消；青池只係替代停站。Klook 110247同行程同價，取消至出發前24小時，但門票包含未明列。雪天可能延誤，18:00唔係保證時間。</p></div>
+<div class="bg-white p-3 rounded-xl border-[2px] border-[#3E3A39]"><span class="ink-tag text-[10px] bg-[#F2A497] mb-1">唔建議照抄</span><h4 class="font-black text-sm">自由行好難一日串晒三地</h4><p class="text-[11px] text-[#3E3A39]/80 mt-1 leading-relaxed">札幌↔富良野單程約2.5小時，美瑛青池／白鬚瀑布同精靈露台之間冬季班次疏落；一日內再加起司工房好易趕唔切回程。所以25號跟已訂點燈團，唔自行加站。</p></div>
+<div class="bg-white p-3 rounded-xl border-[2px] border-[#3E3A39]"><span class="ink-tag text-[10px] bg-[#A8D3E6] mb-1">最省心選擇</span><h4 class="font-black text-sm">已訂點燈團（札幌出發）</h4><p class="text-[11px] text-[#3E3A39]/80 mt-1 leading-relaxed">已訂Trip.com點燈團（套票G，HK$244.13/位）：11:20集合、22:00返札幌，千代田牧場→美瑛聖誕樹→白鬚瀑布→青池點燈→森林精靈露台，冇動物園，唔包餐。集合地點以Trip.com確認信為準，提前15分鐘到，帶小食、水同現金；雪天可能延誤。</p></div>
 </div>
 </div>
 </section>
@@ -547,7 +795,7 @@ function copyText(txt,lbl='內容'){if(!txt)return;if(navigator.clipboard?.write
 function fbCopy(txt,lbl){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast(`✓ 已複製${lbl}`)}
 
 let liveRates={HKD:0.0510,TWD:0.2100,USD:0.0065},rateLastUpdatedText='',currentCurrency='HKD',currentFilterDay=1;
-const PLAN_VERSION='2026-12-21-no-tenguyama-v17';
+const PLAN_VERSION='2026-12-21-final-v21';
 const defaultItineraryData=[
   {
     "day": 1,
@@ -604,8 +852,8 @@ const defaultItineraryData=[
   {
     "day": 2,
     "date": "12/23 (週三)",
-    "theme": "二條市場・北海道神宮・白色戀人・藻岩山夜景",
-    "planNote": "向西順路行唔回頭：二條市場→神宮／圓山→Toriton→白色戀人→藻岩山→薄野拉麵。圓山動物園23號休園，排26號。",
+    "theme": "二條市場 ➔ 北海道神宮 ➔ Toriton ➔ 購物 ➔ 輝風拉麵",
+    "planNote": "二條市場→神宮／圓山→Toriton→札幌Factory→狸小路／PARCO→薄野拉麵。圓山動物園23號休園，排26號。",
     "spots": [
       {
         "id": "d2-1",
@@ -622,7 +870,7 @@ const defaultItineraryData=[
         "id": "d2-2",
         "time": "10:05–11:10",
         "title": "北海道神宮 ＆ 圓山公園雪景",
-        "desc": "二條市場附近搭地鐵／步行轉乘去圓山公園站，再步行入神宮。雪地參道慢慢行，預留影相時間。境內六花亭神宮茶屋（9:00–16:00左右）可食現烤「判官さま」蕎麥紅豆餅，順路唔使加站；森彥咖啡圓山本店只喺 Toriton 排隊太長／有空檔先去，唔好影響白色戀人。",
+        "desc": "二條市場附近搭地鐵／步行轉乘去圓山公園站，再步行入神宮。雪地參道慢慢行，預留影相時間。境內六花亭神宮茶屋（9:00–16:00左右）可食現烤「判官さま」蕎麥紅豆餅，順路唔使加站；森彥咖啡圓山本店只喺 Toriton 排隊太長／有空檔先去，唔好影響下晝購物。",
         "addr": "〒064-8505 北海道札幌市中央区宮ヶ丘474",
         "type": "view",
         "costJpy": 500,
@@ -633,40 +881,40 @@ const defaultItineraryData=[
         "id": "d2-3",
         "time": "11:30–12:45",
         "title": "午餐：Toriton 迴轉壽司（圓山店）",
-        "desc": "神宮去餐廳步行約12–15分鐘。先攞飛再決定等幾耐；如果要等超過45分鐘，改圓山附近午餐，保住白色戀人入場時間。",
+        "desc": "神宮去餐廳步行約12–15分鐘。先攞飛再決定等幾耐；如果要等超過45分鐘，改圓山附近午餐，保住下晝購物時間。",
         "addr": "〒064-0824 北海道札幌市中央区北4条西23丁目2-17",
         "type": "food",
         "costJpy": 2800,
         "tag": "排隊預案",
-        "meta": "停留：60分鐘｜排隊：最多預留30分鐘｜交通：之後去宮之澤約35分鐘"
+        "meta": "停留：60分鐘｜排隊：最多預留30分鐘｜交通：之後搭地鐵去札幌Factory約30分鐘"
       },
       {
-        "id": "d2-4",
-        "time": "13:30–16:20",
-        "title": "白色戀人觀光工廠 ＆ 黃昏燈飾",
-        "desc": "園區10:00–19:00，付費區最後入場16:30，燈飾16:00–19:00。13:30到可慢慢睇生產線、食甜品，16:00睇埋亮燈先走。",
-        "addr": "〒063-0052 北海道札幌市西区宮の沢2条2丁目11-36",
-        "type": "view",
-        "costJpy": 1600,
-        "tag": "16:00亮燈",
-        "meta": "停留：約2小時50分｜交通：地鐵東西線宮之澤站步行約7分鐘"
+        "id": "d2-shop1",
+        "time": "13:15–16:00",
+        "title": "購物：札幌Factory",
+        "desc": "紅磚中庭商場，戶外用品、服裝、雜貨齊，室內避雪慢慢行；聖誕樹燈飾順便睇。",
+        "addr": "〒060-0032 北海道札幌市中央区北2条東4丁目",
+        "type": "shop",
+        "costJpy": 0,
+        "tag": "購物主線",
+        "meta": "交通：地鐵東西線巴士中心前站步行約3分鐘｜停留：約2小時45分"
       },
       {
-        "id": "d2-5",
-        "time": "17:20–18:50",
-        "title": "藻岩山展望台夜景",
-        "desc": "由白色戀人去藻岩山纜車站約50–60分鐘（地鐵／市電／的士視乎雪況）。冬季纜車11:00–22:00、上山尾班21:30，每15分鐘一班；惡劣天氣會停駛，出發前查運行狀況。",
-        "addr": "〒064-0942 北海道札幌市中央区伏見5丁目3-7",
-        "type": "view",
-        "costJpy": 2100,
-        "tag": "夜景",
-        "meta": "停留：約75分鐘｜交通：去程50–60分鐘、回薄野約30分鐘｜緩衝：停駛就直接回薄野晚餐"
+        "id": "d2-shop2",
+        "time": "16:30–19:00",
+        "title": "購物：狸小路／地下街／PARCO",
+        "desc": "由Factory去大通，行狸小路商店街、Pole Town／Aurora Town地下街同Sapporo PARCO，美妝藥妝手信一次過買；之後去薄野食輝風拉麵。",
+        "addr": "札幌市中央区南1条西3丁目（PARCO）",
+        "type": "shop",
+        "costJpy": 0,
+        "tag": "購物主線",
+        "meta": "交通：地鐵大通站，地下街直通薄野｜停留：約2小時30分"
       },
       {
         "id": "d2-6",
         "time": "19:30–20:30",
         "title": "晚餐主線：札幌拉麵 輝風（薄野店）",
-        "desc": "藻岩山回薄野直接食輝風，營業至翌05:00（金土祝前日至06:00）。確認湯底同配料無羊肉／內臟。排隊太長／太攰，先改同區24小時味噌拉麵山岡家薄野店（南5条西4丁目7-6，薄野站步行約1分鐘）後備，唔好同晚食兩碗。飯後仲有胃口，可去附近夜芭菲ななかま堂（南4条西5丁目10 第4藤井ビル2F，18:00–24:00）食札幌締めパフェ；要攞整理券，等太耐就跳過。",
+        "desc": "購物完去薄野食輝風，營業至翌05:00（金土祝前日至06:00）。確認湯底同配料無羊肉／內臟。排隊太長／太攰，先改同區24小時味噌拉麵山岡家薄野店（南5条西4丁目7-6，薄野站步行約1分鐘）後備，唔好同晚食兩碗。飯後仲有胃口，可去附近夜芭菲ななかま堂（南4条西5丁目10 第4藤井ビル2F，18:00–24:00）食札幌締めパフェ；要攞整理券，等太耐就跳過。",
         "addr": "〒064-0805 北海道札幌市中央区南5条西3丁目1 大松ビル1F",
         "type": "food",
         "costJpy": 1300,
@@ -738,7 +986,7 @@ const defaultItineraryData=[
       },
       {
         "id": "d3-6",
-        "time": "14:00–17:05",
+        "time": "14:00–16:15",
         "title": "小樽運河、倉庫街黃昏點燈",
         "desc": "午餐後行運河同倉庫街，中間咖啡休息避寒；黃昏睇運河點燈，17:05步行去小樽站搭JR回札幌。",
         "addr": "〒047-0007 北海道小樽市港町5",
@@ -746,6 +994,17 @@ const defaultItineraryData=[
         "costJpy": 800,
         "tag": "平安夜黃昏",
         "meta": "停留：約3小時（含咖啡休息）｜交通：運河去小樽站步行約10分鐘"
+      },
+      {
+        "id": "d3-cruise",
+        "time": "16:30–17:10",
+        "title": "小樽運河遊船（網上冇位，現場問）",
+        "desc": "中央橋上船，約40分鐘，冬季有船篷同座位加熱；成人¥2,000。12/21查24號日間同夜間全部班次網上都不可預約（頁面冇寫滿座定停售）；到小樽先去中央橋櫃位問即日位，有位先搭16:30，冇就照行運河睇點燈。落船步行去小樽站搭JR回札幌食MEGUMI。",
+        "addr": "北海道小樽市港町5-4 中央橋碼頭",
+        "type": "view",
+        "costJpy": 4000,
+        "tag": "現場問位",
+        "meta": "交通：運河步行至碼頭｜停留：約40分鐘"
       },
       {
         "id": "d3-7",
@@ -1048,8 +1307,8 @@ const defaultSouvenirList=[
   {
     "id": "s-7",
     "title": "白色戀人禮盒",
-    "shop": "白色戀人工廠／機場",
-    "day": "D2 12/23",
+    "shop": "機場手信店",
+    "day": "D6 12/27",
     "qty": 1,
     "price": 0,
     "where": "city",
@@ -1407,7 +1666,7 @@ function renderSouvenirs(){
   }).join('');
 }
 
-const bingoCellsData=['薄野 Nikka 大叔招牌擺同款姿勢合照','大通公園聖誕樹下牽手喝熱飲','小樽運河藍調時刻煤氣燈前親親','零下雪地裡一起吃北海道牛奶霜淇淋','❤️ 12/25 聖誕節＋一週年紀念快樂！','諏訪神社買蕾絲御守同花手水合照','藻岩山山頂新三大夜景浪漫抱抱','富良野森林精靈露台雪屋前合照','在純白粉雪地上寫下 1st Anniversary'];
+const bingoCellsData=['薄野 Nikka 大叔招牌擺同款姿勢合照','大通公園聖誕樹下牽手喝熱飲','小樽運河藍調時刻煤氣燈前親親','零下雪地裡一起吃北海道牛奶霜淇淋','❤️ 12/25 聖誕節＋一週年紀念快樂！','諏訪神社買蕾絲御守同花手水合照','狸小路商店街合照','富良野森林精靈露台雪屋前合照','在純白粉雪地上寫下 1st Anniversary'];
 let bingoStamped=new Set([4]);
 function toggleBingoCell(i){bingoStamped.has(i)?bingoStamped.delete(i):bingoStamped.add(i);LS.jset('bingo_stamped',[...bingoStamped]);renderBingo()}
 function resetBingo(){bingoStamped=new Set([4]);LS.jset('bingo_stamped',[4]);renderBingo()}
@@ -1425,28 +1684,28 @@ function renderBingo(){
 const defaultBookings=[
   {
     "id": "bk-1",
-    "label": "🍽️ 12/25 聖誕晚餐（花城19:30，待確認未訂）",
+    "label": "🥩 12/24 MEGUMI南8条店（全席禁煙，待訂）",
     "ref": "",
-    "time": "12/25 19:30（待確認）",
-    "note": "預算¥8,000–15,000/人；訂前再核實套餐、時段、取消條款"
+    "time": "12/24 19:30、2位（待訂）",
+    "note": "只訂座位單點避羊肉／內臟；Tabelog訂位，訂完填編號"
   },
   {
     "id": "bk-2",
-    "label": "🌲 12/25 早返團 KKday 536541（待訂）",
+    "label": "🌲 12/25 Trip.com點燈團（已訂）",
     "ref": "",
-    "time": "12/25 07:30大通／07:40札幌站集合、預定18:00解散（未訂）",
-    "note": "只訂白天團；燈飾團返太夜撞晚餐。確認集合、包餐、雪天取消條款"
+    "time": "12/25 11:20集合、22:00返札幌（已訂）",
+    "note": "集合地點睇Trip.com確認信填喺度；提前15分鐘到，唔包餐帶小食"
   },
   {
     "id": "bk-3",
-    "label": "🛍️ 12/26 市區慢活日（諏訪神社／購物／AOAO）",
+    "label": "🛍️ 12/26 圓山動物園＋市區購物／AOAO",
     "ref": "",
-    "time": "12/26 10:00出發",
+    "time": "12/26 09:30動物園，之後信玄／購物／AOAO",
     "note": "唔使訂位；AOAO可即場買飛"
   },
   {
     "id": "bk-4",
-    "label": "✈️ 航班／酒店／eSIM 憑證（自己填）",
+    "label": "✈️ 航班／酒店憑證（自己填）",
     "ref": "",
     "time": "12/22 08:30去程・12/27 15:20回程",
     "note": "訂位編號唔預設寫入檔案；需要先自己填"
@@ -1495,8 +1754,8 @@ const realMapSpots=[
   {id:'m-nijo',day:2,cat:'food',name:'🦀 札幌二條市場（海鮮丼早餐）',lat:43.0580,lng:141.3587,addr:'〒060-0053 札幌市中央区南3条東1〜2丁目',note:'D2 08:30 早餐，酒店步行約12–15分鐘'},
   {id:'m-jingu',day:2,cat:'view',name:'⛩️ 北海道神宮 ＆ 圓山公園',lat:43.0543,lng:141.3077,addr:'〒064-8505 札幌市中央区宮ヶ丘474',note:'D2 10:05–11:10 森林雪景參拜'},
   {id:'m-toriton',day:2,cat:'food',name:'🍣 Toriton 迴轉壽司（圓山店）',lat:43.0594,lng:141.3183,addr:'〒064-0824 札幌市中央区北4条西23丁目2-17',note:'D2 11:30 午餐；排隊太長就改附近食'},
-  {id:'m-shiroi',day:2,cat:'view',name:'🏰 白色戀人觀光工廠',lat:43.0886,lng:141.2706,addr:'〒063-0052 札幌市西区宮の沢2条2丁目11-36',note:'D2 13:30–16:20；付費區最後入場16:30，燈飾16:00開始'},
-  {id:'m-moiwa',day:2,cat:'view',name:'🌃 藻岩山纜車 ＆ 山頂展望台',lat:43.0226,lng:141.3224,addr:'〒064-0942 札幌市中央区伏見5丁目3-7',note:'D2 17:20–18:50；冬季11:00–22:00，惡劣天氣停駛'},
+  
+  
   {id:'m-kifu',day:2,cat:'food',name:'🍜 札幌拉麵 輝風（薄野店）',lat:43.0548,lng:141.3542,addr:'〒064-0805 札幌市中央区南5条西3丁目1 大松ビル1F',note:'D2 19:30 主線；營業至翌05:00（金土祝前日至06:00）'},
   {id:'m-nanakama',day:2,cat:'food',name:'🍨 夜芭菲 ななかま堂（可選）',lat:43.0555,lng:141.3505,addr:'札幌市中央区南4条西5丁目10 第4藤井ビル2F',note:'D2 輝風後可選；18:00–24:00，整理券等太耐就跳過'},
   {id:'m-orgel',day:3,cat:'view',name:'🎶 小樽音樂盒堂本館 ＆ 堺町通',lat:43.1904,lng:141.0076,addr:'〒047-0015 小樽市住吉町4-1',note:'D3 09:55 南小樽入，堺町通向北行'},
@@ -1509,10 +1768,8 @@ const realMapSpots=[
   {id:'m-humanmade',day:5,cat:'shop',name:'👕 HUMAN MADE SAPPORO（可選）',lat:43.0569,lng:141.3532,addr:'札幌市中央区南3条西3丁目16-2 THE KNOT SAPPORO 1F',note:'D5 購物順路可選；11:00–19:00'},
   {id:'m-baristart',day:5,cat:'food',name:'☕ BARISTART COFFEE（可選）',lat:43.0565,lng:141.3508,addr:'札幌市中央区南3条西5丁目14 三条美松ビル2F',note:'D5 購物中途可選；10:00–18:00，臨時店位置出發前再確認'},
   {id:'m-aoao',day:5,cat:'view',name:'🐧 AOAO SAPPORO 都市水族館',lat:43.0575,lng:141.3536,addr:'〒060-0062 札幌市中央区南2条西3丁目20 moyuk 4-6F',note:'D5 16:30；10:00–22:00，成人約¥2,200'},
-  {id:'m-xmas-dinner',day:4,cat:'food',name:'🍽️ 日本料理 花城（聖誕晚餐待訂）',lat:43.0495,lng:141.3630,addr:'〒062-0904 札幌市豊平区豊平4条1丁目1-1 Premier Hotel TSUBAKI札幌3F',note:'D4 19:30待確認、未訂；座標為大概位置，出發前以酒店地址導航'},
-  {id:'m-hyousetsu',day:4,cat:'food',name:'🦀 冰雪之門（蟹料理）',lat:43.0549,lng:141.3563,addr:'〒064-0805 札幌市中央区南5条西2丁目8-10',note:'D4 聖誕晚餐候選；12月晚市16:30–22:30、料理LO20:30，要求唔加蟹味噌'},
-  {id:'m-cheese',day:4,cat:'food',name:'🧀 富良野起司工房',lat:43.3193,lng:142.3934,addr:'〒076-0013 富良野市中五区',note:'D4 只喺白天團有包先去，唔自行加站'},
-  {id:'m-biei',day:4,cat:'view',name:'❄️ 美瑛白鬚瀑布 ＆ 白金青池',lat:43.4743,lng:142.6391,addr:'〒071-0235 上川郡美瑛町白金',note:'D4 跟白天團停站，時間以訂單為準'},
+  {id:'m-cheese',day:4,cat:'food',name:'🧀 富良野起司工房',lat:43.3193,lng:142.3934,addr:'〒076-0013 富良野市中五区',note:'D4 點燈團冇包就唔去，唔自行加站'},
+  {id:'m-biei',day:4,cat:'view',name:'❄️ 美瑛白鬚瀑布 ＆ 白金青池',lat:43.4743,lng:142.6391,addr:'〒071-0235 上川郡美瑛町白金',note:'D4 跟點燈團停站，時間以訂單為準'},
   {id:'m-ningle',day:4,cat:'view',name:'🌲 富良野森林精靈露台',lat:43.3218,lng:142.3565,addr:'〒076-8511 富良野市中御料（新富良野王子飯店）',note:'D4 黃昏前後跟團停站，唔好錯過集合'},
   {id:'m-stellar',day:6,cat:'shop',name:'🛍️ JR Tower Stellar Place ＆ 大丸札幌店',lat:43.0678,lng:141.3496,addr:'〒060-0005 札幌市中央区北5条西4丁目7',note:'D6 09:15–11:15 限時主線；11:15硬性離開，11:45離開酒店去機場'},
   {id:'m-pokemon',day:6,cat:'shop',name:'⚡ Pokémon Center Sapporo（可選）',lat:43.0675,lng:141.3492,addr:'札幌市中央区北5条西4丁目7 大丸札幌店8F',note:'D6 10:00–20:00；清單買完有時間先入，唔排隊'}
@@ -1626,7 +1883,7 @@ const defaultPackingList=[
   {id:'p-care-3',title:'個人隨身常備藥（感冒退燒、胃腸藥、止痛藥、止瀉藥）',cat:'care'},
   {id:'p-care-4',title:'保濕眼藥水 ＆ 晚間舒緩蒸氣眼罩',cat:'care'},
   {id:'p-tech-1',title:'大容量行動電源（低溫手機耗電驟增，嚴禁託運必須隨身）',cat:'tech'},
-  {id:'p-tech-2',title:'日本上網 eSIM 或 實體 SIM 卡（確認漫遊開通）',cat:'tech'},
+  {id:'p-tech-2',title:'日本上網（自己搞掂，確認開通）',cat:'tech'},
   {id:'p-tech-3',title:'多孔 USB 快速充電頭 ＆ 各裝置充電線',cat:'tech'},
   {id:'p-tech-4',title:'輕便自拍腳架 / 藍牙快門（情侶雪景合照神器）',cat:'tech'},
   {id:'p-love-1',title:'❤️ 12/25 一週年手寫真情卡片 / 秘密小禮物',cat:'love'},
