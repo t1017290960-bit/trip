@@ -151,13 +151,13 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍜 札幌拉麵 輝風 (D2主線)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍜 信玄拉麵 (D5午餐主線)／山岡家 (24小時後備)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍛 忍者湯咖哩 (D1主線，Suage+後備)</span>
-<span class="ink-tag text-[10px] bg-[#FFF3CF]">🥩 德壽しんら亭＝白老牛燒肉 (D3，一店滿足兩項)</span>
+<span class="ink-tag text-[10px] bg-[#FFF3CF]">🥩 平安夜燒肉 MEGUMI 全席禁煙 (D3，待訂19:30)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🦀 冰雪之門蟹料理 (D4聖誕晚餐候選)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🐑 成吉思汗羊肉 (D3同行者可選，肉ます)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🎀 Otaru Kitty Cafe (D3)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍽️ 聖誕晚餐：花城19:30待確認 (D4，未訂)</span>
 </div>
-<p class="text-[10px] text-[#B65F53] pt-0.5">※ 優先清單已去重排入：德壽しんら亭本身主打白老牛，唔使分兩餐；三間拉麵分開 D2輝風、D5午餐信玄，山岡家24小時作後備。「成吉思汗羊肉」係同行者想食，已加做 D3 可選：改去肉ます同一枱食白老牛＋羊肉，Choi 唔食羊肉／內臟，要求分開烤網同夾。</p>
+<p class="text-[10px] text-[#B65F53] pt-0.5">※ 優先清單已去重排入：德壽しんら亭24號已冇位，肉ます全席吸煙唔啱（Choi介意煙味），平安夜改MEGUMI南8条店全席禁煙、只訂座位單點避羊肉／內臟；三間拉麵分開 D2輝風、D5午餐信玄，山岡家24小時作後備。</p>
 </div>
 </div>
 <div class="flex items-center space-x-2 overflow-x-auto hide-scrollbar pb-1">
@@ -198,7 +198,7 @@ body{font-family:'Huninn','Comic Sans MS',cursive,sans-serif;background-color:va
 <button onclick="setMapDay(2)" id="mapbtn-2" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D2 二條・圓山・白色戀人・藻岩山</button>
 <button onclick="setMapDay(3)" id="mapbtn-3" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D3 小樽運河・堺町通</button>
 <button onclick="setMapDay(4)" id="mapbtn-4" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D4 富良野點燈團</button>
-<button onclick="setMapDay(5)" id="mapbtn-5" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D5 圓山動物園・天狗山</button>
+<button onclick="setMapDay(5)" id="mapbtn-5" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D5 圓山動物園・市區購物</button>
 <button onclick="setMapDay(6)" id="mapbtn-6" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D6 札幌站・新千歲</button>
 </div>
 </div>
@@ -547,7 +547,7 @@ function copyText(txt,lbl='內容'){if(!txt)return;if(navigator.clipboard?.write
 function fbCopy(txt,lbl){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast(`✓ 已複製${lbl}`)}
 
 let liveRates={HKD:0.0510,TWD:0.2100,USD:0.0065},rateLastUpdatedText='',currentCurrency='HKD',currentFilterDay=1;
-const PLAN_VERSION='2026-12-21-beauty-v13';
+const PLAN_VERSION='2026-12-21-no-tenguyama-v17';
 const defaultItineraryData=[
   {
     "day": 1,
@@ -592,7 +592,7 @@ const defaultItineraryData=[
         "id": "d1-5",
         "time": "20:45–21:25",
         "title": "狸小路 Donki（24小時）＋ Nikka 招牌",
-        "desc": "忍者食完搭南北線返薄野，步行去狸小路 Donki；24小時營業。第一晚只買暖包、防滑冰爪等即用必需品同清單小物，大件／手信主力留 D5／D6，21:25前離開回酒店。",
+        "desc": "忍者食完搭南北線返薄野，步行去狸小路 Donki；24小時營業。第一晚只買暖包、防滑冰爪等即用必需品同清單小物，大件／手信主力留 D5／D6，21:25前離開回酒店。 狸小路商店街順路行，藥妝店多。",
         "addr": "〒060-0063 北海道札幌市中央区南3条西4丁目12-1",
         "type": "shop",
         "costJpy": 0,
@@ -678,8 +678,8 @@ const defaultItineraryData=[
   {
     "day": 3,
     "date": "12/24 (週四平安夜)",
-    "theme": "小樽南小樽 ➔ 堺町通 ➔ 運河黃昏 ➔ 札幌燒肉",
-    "planNote": "平安夜德壽しんら亭未訂：官方訂位 https://yoyaku.toreta.in/shinra/ ，揀12/24、2位、19:00（冇就18:30/19:30）；空位未核實，唔好當有位。訂唔到就改肉ます或提早排隊。南小樽入站向北行唔回頭。",
+    "theme": "小樽南小樽 ➔ 堺町通 ➔ 運河黃昏點燈 ➔ 札幌燒肉",
+    "planNote": "平安夜晚餐：德壽24號已冇位、肉ます全席吸煙唔揀，改焼肉ダイニング MEGUMI南8条店（全席禁煙）19:30、2位、只訂座位單點；12/21 11:12查19:00/19:30有位，訂位未確認前唔當已訂，Tabelog訂位 https://tabelog.com/hokkaido/A0101/A010104/1060627/ 。南小樽入站向北行唔回頭。",
     "spots": [
       {
         "id": "d3-1",
@@ -739,24 +739,24 @@ const defaultItineraryData=[
       {
         "id": "d3-6",
         "time": "14:00–17:05",
-        "title": "小樽運河、倉庫街同黃昏點燈（中間咖啡休息）",
-        "desc": "午餐後先行運河同倉庫街，搵咖啡店坐低避寒；15:50返運河睇藍調同煤氣燈，17:05步行去小樽站。天狗山改26號同動物園同一日去。",
+        "title": "小樽運河、倉庫街黃昏點燈",
+        "desc": "午餐後行運河同倉庫街，中間咖啡休息避寒；黃昏睇運河點燈，17:05步行去小樽站搭JR回札幌。",
         "addr": "〒047-0007 北海道小樽市港町5",
         "type": "view",
         "costJpy": 800,
         "tag": "平安夜黃昏",
-        "meta": "停留：分段約3小時｜交通：運河去小樽站步行約10分鐘"
+        "meta": "停留：約3小時（含咖啡休息）｜交通：運河去小樽站步行約10分鐘"
       },
       {
         "id": "d3-7",
-        "time": "17:20–19:45",
-        "title": "JR 回札幌 ➔ 德壽しんら亭（白老牛燒肉）",
-        "desc": "德壽しんら亭本身主打自家牧場白老牛，一餐同時滿足「德壽燒肉＋白老牛燒肉」，唔使分兩晚。JR回札幌約50分鐘，轉地鐵／步行去狸小路；Stellar Place留D6，唔好為購物推遲晚餐。點白老牛カルビ／赤身等，避開ホルモン、レバー等內臟；訂位未確認，平安夜建議預先訂：官方Toreta https://yoyaku.toreta.in/shinra/ 揀12/24、2位、19:00（冇就18:30/19:30），空位未核實。同行者想食成吉思汗羊肉嗰晚，可改去同區焼肉肉ます（NORBESA 1F，南3条西5丁目1-1，17:00–24:00）：Choi 食白老牛、同行者食網焼きジンギスカンセット（約¥1,780），要求分開烤網／夾，唔好加多一餐；留意該店有吸煙席，介意煙味就保留德壽。",
-        "addr": "〒060-0063 北海道札幌市中央区南3条西5丁目14 2F",
+        "time": "17:35–20:00",
+        "title": "JR 回札幌 ➔ MEGUMI南8条店燒肉（全席禁煙，待訂19:30）",
+        "desc": "德壽しんら亭24號已冇位；肉ます全席吸煙，Choi介意煙味唔揀。改焼肉ダイニング MEGUMI南8条店：全席禁煙，薄野站步行約5分鐘，12/21 11:12查24號2位19:00/19:30有位。建議訂19:30、只訂座位唔指定套餐，到店單點避開羊肉同內臟（牛肉套餐含內臟品項，唔好訂套餐）；同行者想食羊可單點成吉思汗。訂位要Tabelog會員登入，取消費喺訂位流程送出前確認：https://tabelog.com/hokkaido/A0101/A010104/1060627/ 。JR回札幌約50分鐘，19:30最穩陣。",
+        "addr": "〒064-0808 北海道札幌市中央区南8条西3丁目7-40",
         "type": "food",
-        "costJpy": 7500,
-        "tag": "優先清單主線",
-        "meta": "交通：JR＋步行約70分鐘｜停留：晚餐約90分鐘｜訂位：未確認前唔當已訂"
+        "costJpy": 7000,
+        "tag": "平安夜晚餐（待訂）",
+        "meta": "交通：JR＋地鐵／步行約70分鐘｜停留：晚餐約90分鐘｜訂位：19:30待確認，唔當已訂"
       }
     ]
   },
@@ -815,8 +815,8 @@ const defaultItineraryData=[
   {
     "day": 5,
     "date": "12/26 (週六)",
-    "theme": "圓山動物園 ➔ 信玄午餐 ➔ 天狗山夜景 ➔ 執行李",
-    "planNote": "動物園同天狗山同一日：朝早動物園（23號休園所以排26號），午餐後去小樽天狗山睇黃昏，夜晚返薄野補購物執行李。",
+    "theme": "圓山動物園 ➔ 信玄午餐 ➔ 購物／AOAO ➔ 執行李",
+    "planNote": "26號全日札幌市區，風雪勁都唔使趕JR。夜晚COCONO／Donki補美妝同執行李。",
     "spots": [
       {
         "id": "d5-1",
@@ -833,7 +833,7 @@ const defaultItineraryData=[
         "id": "d5-3",
         "time": "12:00–13:00",
         "title": "午餐主線：信玄拉麵（南6條店）",
-        "desc": "動物園後去薄野西邊信玄，營業11:00–翌01:00；招牌信州濃味噌，確認無羊肉／內臟配料。13:15要出發去天狗山，排隊超過20分鐘就唔好等，改山岡家或便利店輕食，唔好為午餐壓縮纜車時間。",
+        "desc": "動物園後去薄野西邊信玄，營業11:00–翌01:00；招牌信州濃味噌，確認無羊肉／內臟配料。排隊超過20分鐘就唔好等，改山岡家或便利店輕食，唔好為午餐壓縮纜車時間。",
         "addr": "〒064-0806 北海道札幌市中央区南6条西8丁目8-2 グランフォルム1F",
         "type": "food",
         "costJpy": 1300,
@@ -841,19 +841,30 @@ const defaultItineraryData=[
         "meta": "停留：60分鐘｜排隊上限20分鐘｜13:15硬性出發"
       },
       {
-        "id": "d5-7",
-        "time": "13:15–17:45",
-        "title": "小樽天狗山纜車黃昏夜景",
-        "desc": "午餐後去札幌站搭JR去小樽（約35–50分鐘），小樽站前4號月台搭9系統巴士（約17–20分鐘、¥240）去天狗山纜車山麓站，纜車往復¥2,000、每12分鐘一班，冬季下行至20:00。約15:00上山頂睇日落前後小樽港夜景，16:30左右落山，巴士返小樽站再JR返札幌，約17:45到。山頂大風，戴手套帽。26日係預報全程風雪最勁一日（約70%、風速約22km/h），13:15出發前先查天狗山纜車有冇停駛、JR有冇延誤；停駛或大延誤就唔好去小樽（運河24日已去），改室內Plan B：Montbell大通／PARCO／AOAO，之後照舊COCONO／Donki補購物執行李。",
-        "addr": "〒047-0023 北海道小樽市最上2丁目16-15（天狗山纜車山麓站）",
+        "id": "d5-4",
+        "time": "13:15–15:15",
+        "title": "購物：PARCO／狸小路／地下街／Montbell",
+        "desc": "信玄午餐後大通購物圈：Sapporo PARCO（Loft／Plaza美妝）、狸小路商店街（藥妝、手信）、Pole Town／Aurora Town地下街（避雪行去薄野）、Montbell大通店。美妝清單專櫃貨買到就唔使27號朝趕。",
+        "addr": "札幌市中央区南1条西3丁目（PARCO）",
+        "type": "shop",
+        "costJpy": 0,
+        "tag": "購物主線",
+        "meta": "交通：地鐵大通站，地下街直通薄野｜停留：約2小時"
+      },
+      {
+        "id": "d5-5",
+        "time": "15:30–17:00",
+        "title": "AOAO SAPPORO 都市水族館",
+        "desc": "moyuk札幌4–6F，10:00–22:00、最後入館21:00，成人約¥2,200。室內避風雪，睇完去COCONO補購物。",
+        "addr": "〒060-0062 北海道札幌市中央区南2条西3丁目20 moyuk SAPPORO 4–6F",
         "type": "view",
-        "costJpy": 3300,
+        "costJpy": 2200,
         "tag": "主線",
-        "meta": "交通：JR＋巴士＋纜車｜停留：山頂約75分鐘"
+        "meta": "交通：地鐵大通／薄野站步行｜停留：約90分鐘"
       },
       {
         "id": "d5-6",
-        "time": "18:15–20:30",
+        "time": "17:15–20:30",
         "title": "COCONO SUSUKINO／Donki 補購物 ＋ 回酒店執行李",
         "desc": "返札幌後COCONO SUSUKINO／Donki補購物，回酒店執行李、整理退稅單據。Montbell／PARCO／AOAO今次唔排，購物集中D1、D6同今晚。",
         "addr": "札幌市中央区薄野一帶",
@@ -1479,7 +1490,7 @@ const realMapSpots=[
   {id:'m-ninja',day:1,cat:'food',name:'🍛 藥膳湯咖哩 忍者（北24條本店）',lat:43.0755,lng:141.3435,addr:'〒001-0022 札幌市北区北22条西4丁目2-20',note:'D1 19:20 主線；11:30–15:00／18:00–22:00，北24條站步行約4分鐘'},
   {id:'m-suage',day:1,cat:'food',name:'🍛 湯咖哩 Suage+（後備）',lat:43.0558,lng:141.3508,addr:'〒064-0804 札幌市中央区南4条西5丁目 2F',note:'D1 忍者排太長／航班延誤時後備'},
   {id:'m-donki',day:1,cat:'shop',name:'🐧 狸小路 Donki（唐吉訶德本店）',lat:43.0569,lng:141.3524,addr:'〒060-0063 札幌市中央区南3条西4丁目12-1',note:'D1 20:45 主線；24小時營業，只買必需品'},
-  {id:'m-shingen',day:5,cat:'food',name:'🍜 信玄拉麵（南6條店）',lat:43.0531,lng:141.3456,addr:'〒064-0806 札幌市中央区南6条西8丁目8-2',note:'D5 12:00 午餐主線；11:00–翌01:00，排隊超過20分鐘改山岡家，13:15出發天狗山'},
+  {id:'m-shingen',day:5,cat:'food',name:'🍜 信玄拉麵（南6條店）',lat:43.0531,lng:141.3456,addr:'〒064-0806 札幌市中央区南6条西8丁目8-2',note:'D5 12:00 午餐主線；11:00–翌01:00，排隊超過20分鐘改山岡家'},
   {id:'m-yamaokaya',day:2,cat:'food',name:'🍜 味噌拉麵 山岡家（薄野店，24小時後備）',lat:43.0546,lng:141.3528,addr:'〒064-0805 札幌市中央区南5条西4丁目7-6',note:'D2輝風／D5信玄午餐排太長時後備；24小時營業'},
   {id:'m-nijo',day:2,cat:'food',name:'🦀 札幌二條市場（海鮮丼早餐）',lat:43.0580,lng:141.3587,addr:'〒060-0053 札幌市中央区南3条東1〜2丁目',note:'D2 08:30 早餐，酒店步行約12–15分鐘'},
   {id:'m-jingu',day:2,cat:'view',name:'⛩️ 北海道神宮 ＆ 圓山公園',lat:43.0543,lng:141.3077,addr:'〒064-8505 札幌市中央区宮ヶ丘474',note:'D2 10:05–11:10 森林雪景參拜'},
@@ -1490,9 +1501,8 @@ const realMapSpots=[
   {id:'m-nanakama',day:2,cat:'food',name:'🍨 夜芭菲 ななかま堂（可選）',lat:43.0555,lng:141.3505,addr:'札幌市中央区南4条西5丁目10 第4藤井ビル2F',note:'D2 輝風後可選；18:00–24:00，整理券等太耐就跳過'},
   {id:'m-orgel',day:3,cat:'view',name:'🎶 小樽音樂盒堂本館 ＆ 堺町通',lat:43.1904,lng:141.0076,addr:'〒047-0015 小樽市住吉町4-1',note:'D3 09:55 南小樽入，堺町通向北行'},
   {id:'m-canal',day:3,cat:'view',name:'🕯️ 小樽運河（淺草橋煤氣燈點燈）',lat:43.1977,lng:141.0017,addr:'〒047-0007 小樽市港町5',note:'D3 午餐後運河倉庫街，15:50睇藍調煤氣燈，17:05去小樽站'},
-  {id:'m-tokuju',day:3,cat:'food',name:'🥩 焼肉徳寿 しんら亭（白老牛燒肉）',lat:43.0566,lng:141.3507,addr:'〒060-0063 札幌市中央区南3条西5丁目14 2F',note:'D3 約18:30 主線；德壽主打白老牛，一店滿足兩項；未確認訂位'},
-  {id:'m-nikumasu',day:3,cat:'food',name:'🐑 焼肉肉ます（同行者成吉思汗可選）',lat:43.0565,lng:141.3510,addr:'〒060-0063 札幌市中央区南3条西5丁目1-1 NORBESA 1F',note:'D3 德壽替代：白老牛＋網焼きジンギスカン約¥1,780；17:00–24:00，分開烤網／夾'},
-  {id:'m-tenguyama',day:5,cat:'view',name:'🚠 天狗山纜車',lat:43.1686,lng:140.9706,addr:'〒047-0023 小樽市最上2丁目16-15',note:'D5 13:15出發；巴士9系統＋纜車往復¥2,000，冬季下行至20:00；出發前查停駛，停駛改室內Plan B'},
+  {id:'m-megumi',day:3,cat:'food',name:'🥩 焼肉ダイニング MEGUMI 南8条店（全席禁煙）',lat:43.0511,lng:141.3547,addr:'〒064-0808 札幌市中央区南8条西3丁目7-40',note:'D3 19:30待訂；只訂座位單點避羊肉／內臟'},
+  
   {id:'m-zoo',day:5,cat:'view',name:'🐻‍❄️ 札幌市圓山動物園',lat:43.0519,lng:141.3086,addr:'〒064-0959 札幌市中央区宮ヶ丘3-1',note:'D5 09:30–11:15；冬季9:30–16:00，成人¥800，12/23休園'},
   {id:'m-suwa',day:5,cat:'view',name:'⛩️ 札幌諏訪神社',lat:43.0756,lng:141.3565,addr:'〒065-0012 札幌市東区北12条東1丁目1-10',note:'D5 可選；社務所9:00–17:00，蕾絲御守約¥1,000'},
   {id:'m-redbrick',day:5,cat:'view',name:'🧱 北海道廳舊本廳舍（紅磚廳舍）',lat:43.0639,lng:141.3478,addr:'〒060-0003 札幌市中央区北3条西6丁目1',note:'D5 11:30；8:45–21:00'},
