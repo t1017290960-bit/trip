@@ -547,7 +547,7 @@ function copyText(txt,lbl='內容'){if(!txt)return;if(navigator.clipboard?.write
 function fbCopy(txt,lbl){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast(`✓ 已複製${lbl}`)}
 
 let liveRates={HKD:0.0510,TWD:0.2100,USD:0.0065},rateLastUpdatedText='',currentCurrency='HKD',currentFilterDay=1;
-const PLAN_VERSION='2026-12-20-booked-v12';
+const PLAN_VERSION='2026-12-21-beauty-v13';
 const defaultItineraryData=[
   {
     "day": 1,
@@ -679,7 +679,7 @@ const defaultItineraryData=[
     "day": 3,
     "date": "12/24 (週四平安夜)",
     "theme": "小樽南小樽 ➔ 堺町通 ➔ 運河黃昏 ➔ 札幌燒肉",
-    "planNote": "平安夜德壽しんら亭未訂，建議出發前先訂19:00左右2位；訂唔到就改肉ます或提早排隊。南小樽入站向北行唔回頭。",
+    "planNote": "平安夜德壽しんら亭未訂：官方訂位 https://yoyaku.toreta.in/shinra/ ，揀12/24、2位、19:00（冇就18:30/19:30）；空位未核實，唔好當有位。訂唔到就改肉ます或提早排隊。南小樽入站向北行唔回頭。",
     "spots": [
       {
         "id": "d3-1",
@@ -751,7 +751,7 @@ const defaultItineraryData=[
         "id": "d3-7",
         "time": "17:20–19:45",
         "title": "JR 回札幌 ➔ 德壽しんら亭（白老牛燒肉）",
-        "desc": "德壽しんら亭本身主打自家牧場白老牛，一餐同時滿足「德壽燒肉＋白老牛燒肉」，唔使分兩晚。JR回札幌約50分鐘，轉地鐵／步行去狸小路；Stellar Place留D6，唔好為購物推遲晚餐。點白老牛カルビ／赤身等，避開ホルモン、レバー等內臟；訂位未確認，平安夜建議預先訂。同行者想食成吉思汗羊肉嗰晚，可改去同區焼肉肉ます（NORBESA 1F，南3条西5丁目1-1，17:00–24:00）：Choi 食白老牛、同行者食網焼きジンギスカンセット（約¥1,780），要求分開烤網／夾，唔好加多一餐；留意該店有吸煙席，介意煙味就保留德壽。",
+        "desc": "德壽しんら亭本身主打自家牧場白老牛，一餐同時滿足「德壽燒肉＋白老牛燒肉」，唔使分兩晚。JR回札幌約50分鐘，轉地鐵／步行去狸小路；Stellar Place留D6，唔好為購物推遲晚餐。點白老牛カルビ／赤身等，避開ホルモン、レバー等內臟；訂位未確認，平安夜建議預先訂：官方Toreta https://yoyaku.toreta.in/shinra/ 揀12/24、2位、19:00（冇就18:30/19:30），空位未核實。同行者想食成吉思汗羊肉嗰晚，可改去同區焼肉肉ます（NORBESA 1F，南3条西5丁目1-1，17:00–24:00）：Choi 食白老牛、同行者食網焼きジンギスカンセット（約¥1,780），要求分開烤網／夾，唔好加多一餐；留意該店有吸煙席，介意煙味就保留德壽。",
         "addr": "〒060-0063 北海道札幌市中央区南3条西5丁目14 2F",
         "type": "food",
         "costJpy": 7500,
@@ -1117,7 +1117,247 @@ const defaultSouvenirList=[
     "bag": "carry",
     "source": "YouTube XBQyeBm1E64",
     "note": "安檢後有時間先買即食，唔好影響登機"
-  }
+  },
+{
+  "id": "s-14",
+  "title": "Biore 洗面膏",
+  "shop": "狸小路 Donki／藥妝",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-15",
+  "title": "Refa 梳",
+  "shop": "大丸／Stellar Place 專櫃",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-16",
+  "title": "Refa 髮油",
+  "shop": "大丸／Stellar Place 專櫃",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-17",
+  "title": "Rosy Rosa 鏡",
+  "shop": "狸小路 Donki／Loft",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-18",
+  "title": "Hbi Beauty 氣墊眉粉",
+  "shop": "Loft／Plaza／Donki",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-19",
+  "title": "Maquillage 粉底液",
+  "shop": "Donki／藥妝",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-20",
+  "title": "d program 洗面乳",
+  "shop": "Donki／藥妝",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-21",
+  "title": "Kiss 唇釉 4D Lip",
+  "shop": "Donki／藥妝",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-22",
+  "title": "花王 Melt 頭髮化妝水",
+  "shop": "Donki／藥妝",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-23",
+  "title": "Napla N. 造型乳",
+  "shop": "Loft／Plaza",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-24",
+  "title": "Kanebo 化妝水",
+  "shop": "大丸／Stellar Place 專櫃",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-25",
+  "title": "Shiro 香水",
+  "shop": "Shiro 札幌店／大丸",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-26",
+  "title": "ululis 髮油",
+  "shop": "Donki／藥妝",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-27",
+  "title": "&be 高光",
+  "shop": "Loft／Plaza",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-28",
+  "title": "SUQQU 09 腮紅 彩陽炎",
+  "shop": "大丸／Stellar Place 專櫃",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-29",
+  "title": "Frag 香水",
+  "shop": "Loft／Plaza（先確認邊款）",
+  "day": "D5 12/26",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-30",
+  "title": "Chanel 雙頭唇膏 186／174／69",
+  "shop": "大丸／Stellar Place Chanel",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-31",
+  "title": "Chanel 唇釉 442／443",
+  "shop": "大丸／Stellar Place Chanel",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-32",
+  "title": "Chanel 腮紅 370",
+  "shop": "大丸／Stellar Place Chanel",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "s-33",
+  "title": "Decorte Brush 301",
+  "shop": "大丸／Stellar Place Decorte",
+  "day": "D6 12/27",
+  "qty": 1,
+  "price": 0,
+  "where": "city",
+  "bag": "checked",
+  "source": "Choi美妝清單2026-12-21",
+  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+}
 ];
 let customSouvenirs=[],checkedSouvenirs=new Set(),currentSouvenirFilter='all';
 function setSouvenirFilter(f){
