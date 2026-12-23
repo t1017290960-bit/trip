@@ -579,7 +579,7 @@ input,select,textarea{background:#fff}
 <div>
 <div class="flex items-center gap-2 flex-wrap"><span class="ink-tag text-xs bg-[#FFFCF6] text-[#3E3A39]">🎁 20kg 託運＋免提重物策略</span><span id="souvenirCountBadge" class="ink-tag text-xs bg-[#B9DAA5] text-[#3E3A39]">已購 0/0</span></div>
 <h2 class="text-lg font-black text-[#3E3A39] mt-1">北海道伴手禮採購分流清單</h2>
-<p class="text-xs font-bold text-[#3E3A39]/90">購物清單會記錄店舖、建議日子、數量、預算、來源同託運方式；同名同店會自動合併數量，避免重複。日本新制係店內先付含稅價，離境海關確認後先退稅；機場買嘢要預留安檢前時間。</p>
+<p class="text-xs font-bold text-[#3E3A39]/90">買咗就撳一下項目剔選，再撳取消，會自動儲存。購物清單會記錄店舖、建議日子、數量、預算、來源同託運方式；同名同店會自動合併數量，避免重複。日本新制係店內先付含稅價，離境海關確認後先退稅；機場買嘢要預留安檢前時間。</p>
 </div>
 </div>
 <div class="flex items-center space-x-1.5 overflow-x-auto hide-scrollbar py-1 text-xs font-black">
@@ -795,7 +795,7 @@ function copyText(txt,lbl='內容'){if(!txt)return;if(navigator.clipboard?.write
 function fbCopy(txt,lbl){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast(`✓ 已複製${lbl}`)}
 
 let liveRates={HKD:0.0510,TWD:0.2100,USD:0.0065},rateLastUpdatedText='',currentCurrency='HKD',currentFilterDay=1;
-const PLAN_VERSION='2026-12-22-dec26-food-v27';
+const PLAN_VERSION='2026-12-23-gacha-v30';
 const defaultItineraryData=[
   {
     "day": 1,
@@ -853,13 +853,13 @@ const defaultItineraryData=[
     "day": 2,
     "date": "12/23 (週三)",
     "theme": "二條市場 ➔ 北海道神宮 ➔ Toriton ➔ 購物 ➔ 輝風拉麵",
-    "planNote": "二條市場→神宮／圓山→Toriton→札幌Factory→狸小路／PARCO→薄野拉麵。圓山動物園23號休園，排26號。",
+    "planNote": "二條市場→神宮／圓山→Toriton→札幌Factory→狸小路／PARCO→薄野拉麵。圓山動物園23號休園，排26號。12/22晚預報：23號日間約4°C、夜晚約0°C落雨機會70%，傍晚購物盡量行地下街，路面濕滑慢慢行；同行者唔食海膽，海鮮丼同壽司分開叫。",
     "spots": [
       {
         "id": "d2-1",
         "time": "08:30–09:25",
         "title": "二條市場海鮮丼早餐",
-        "desc": "酒店步行約12–15分鐘。食海鮮丼前先睇價錢同排隊；蟹料理可要求唔加蟹味噌。",
+        "desc": "酒店步行約12–15分鐘。食海鮮丼前先睇價錢同排隊；同行者唔食海膽，佢嗰份揀蟹／帆立貝／甜蝦／吞拿魚，落單講「うには食べられません」；蟹料理可要求唔加蟹味噌。",
         "addr": "〒060-0053 北海道札幌市中央区南3条東1〜2丁目",
         "type": "food",
         "costJpy": 3500,
@@ -881,7 +881,7 @@ const defaultItineraryData=[
         "id": "d2-3",
         "time": "11:30–12:45",
         "title": "午餐：Toriton 迴轉壽司（圓山店）",
-        "desc": "神宮去餐廳步行約12–15分鐘。先攞飛再決定等幾耐；如果要等超過45分鐘，改圓山附近午餐，保住下晝購物時間。",
+        "desc": "神宮去餐廳步行約12–15分鐘。先攞飛再決定等幾耐；如果要等超過45分鐘，改圓山附近午餐，保住下晝購物時間。同行者唔食海膽，唔好幫佢拎海膽壽司。",
         "addr": "〒064-0824 北海道札幌市中央区北4条西23丁目2-17",
         "type": "food",
         "costJpy": 2800,
@@ -892,7 +892,7 @@ const defaultItineraryData=[
         "id": "d2-shop1",
         "time": "13:15–16:00",
         "title": "購物：札幌Factory",
-        "desc": "紅磚中庭商場，戶外用品、服裝、雜貨齊，室內避雪慢慢行；聖誕樹燈飾順便睇。",
+        "desc": "紅磚中庭商場，戶外用品、服裝、雜貨齊，室內避雪慢慢行；聖誕樹燈飾順便睇。1樓有Gasha Plant扭蛋，北海道限定款較多，順路扭幾粒，唔使專程。",
         "addr": "〒060-0032 北海道札幌市中央区北2条東4丁目",
         "type": "shop",
         "costJpy": 0,
@@ -900,15 +900,26 @@ const defaultItineraryData=[
         "meta": "交通：地鐵東西線巴士中心前站步行約3分鐘｜停留：約2小時45分"
       },
       {
+        "id": "d2-gacha",
+        "time": "16:30–17:30",
+        "title": "扭蛋：ガチャガチャの森 moyuk SAPPORO店 ＋ C-pla狸小路",
+        "desc": "小紅書札幌扭蛋攻略最推介：ガチャガチャの森moyuk SAPPORO店（南2条西3丁目20 moyuk SAPPORO B1F，10:00–22:00），機數多、分類清；之後順路C-pla狸小路4丁目店（南2条西4丁目10，10:00–23:00）有獨家限定款。扭蛋多數用現金／散銀，預備¥100硬幣。時間唔夠就只去ガチャガチャの森一間。",
+        "addr": "〒060-0062 北海道札幌市中央区南2条西3丁目20 moyuk SAPPORO B1F",
+        "type": "shop",
+        "costJpy": 2000,
+        "tag": "小紅書推介",
+        "meta": "停留：約60分鐘｜現金散銀｜之後接狸小路／PARCO購物"
+      },
+      {
         "id": "d2-shop2",
-        "time": "16:30–19:00",
+        "time": "17:30–19:00",
         "title": "購物：狸小路／地下街／PARCO",
         "desc": "由Factory去大通，行狸小路商店街、Pole Town／Aurora Town地下街同Sapporo PARCO，美妝藥妝手信一次過買；之後去薄野食輝風拉麵。",
         "addr": "札幌市中央区南1条西3丁目（PARCO）",
         "type": "shop",
         "costJpy": 0,
         "tag": "購物主線",
-        "meta": "交通：地鐵大通站，地下街直通薄野｜停留：約2小時30分"
+        "meta": "交通：地鐵大通站，地下街直通薄野｜停留：約1小時30分"
       },
       {
         "id": "d2-6",
@@ -1545,15 +1556,15 @@ const defaultSouvenirList=[
 },
 {
   "id": "s-26",
-  "title": "ululis 髮油",
-  "shop": "Donki／藥妝",
-  "day": "D5 12/26",
+  "title": "ululis 髮油（已購）",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
   "qty": 1,
-  "price": 0,
+  "price": 1500,
   "where": "city",
   "bag": "checked",
-  "source": "Choi美妝清單2026-12-21",
-  "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+  "source": "Choi美妝清單2026-12-21；12/22 Donki單",
+  "note": "12/22已買¥1,500，26號唔使再買；液體回程託運，退稅貨品連單帶去機場海關確認"
 },
 {
   "id": "s-27",
@@ -1638,6 +1649,186 @@ const defaultSouvenirList=[
   "bag": "checked",
   "source": "Choi美妝清單2026-12-21",
   "note": "液體／膏狀回程託運；同店同日買滿¥5,000先退稅，盡量集中一間買"
+},
+{
+  "id": "r-1",
+  "title": "シンジスノトレ ML4840CAM",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 3599,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-2",
+  "title": "Salonpas 撒隆巴斯120片裝",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 3,
+  "price": 1280,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-3",
+  "title": "Pokka Chelate Lemon 去水腫啫喱",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 2,
+  "price": 199,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-4",
+  "title": "Monchhichi 翻頁便條紙",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 499,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-5",
+  "title": "New Ammeltz Yokoyoko A 酸痛藥水",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 699,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-6",
+  "title": "Donki microSD卡",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 2999,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-7",
+  "title": "Hangyodon 水怪環保袋",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 1700,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-8",
+  "title": "深層泥洗面膏",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 2,
+  "price": 1200,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-9",
+  "title": "Pabron Gold A 微粒感冒藥",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 1580,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-10",
+  "title": "Monchhichi 公仔",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 2000,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-11",
+  "title": "Monchhichi 毛公仔",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 4400,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-12",
+  "title": "Sock Touch Hello Kitty 襪子膠",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 500,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-13",
+  "title": "Hello Kitty Angel",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 1630,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-14",
+  "title": "Monchhichi EJ 0.5 花紋原子筆",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 399,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
+},
+{
+  "id": "r-15",
+  "title": "Pikmin 紫色髮夾",
+  "shop": "MEGA Donki 狸小路本店",
+  "day": "已購 12/22",
+  "qty": 1,
+  "price": 700,
+  "where": "city",
+  "bag": "checked",
+  "source": "12/22 Donki收據",
+  "note": "★退稅貨品，離境海關確認前唔好拆封／唔好塞入寄艙行李"
 }
 ];
 let customSouvenirs=[],checkedSouvenirs=new Set(),currentSouvenirFilter='all';
@@ -1952,6 +2143,7 @@ function loadStoredData(){
   customPhrases=LS.jget('custom_phrases',[]);
   customSouvenirs=LS.jget('custom_souvenirs',[]);
   checkedSouvenirs=new Set(LS.jget('checked_souvenirs',[]));
+  if(!LS.jget('receipt_seeded_v29',false)){defaultSouvenirList.filter(x=>x.id.startsWith('r-')||x.title.includes('ululis')).forEach(x=>checkedSouvenirs.add(x.id));LS.jset('checked_souvenirs',[...checkedSouvenirs]);LS.jset('receipt_seeded_v29',true)}
   bingoStamped=new Set(LS.jget('bingo_stamped',[4]));
   const storedBookings=LS.jget('booking_records',null);
   if(Array.isArray(storedBookings)){bookingRecords=defaultBookings.map(d=>{const old=storedBookings.find(x=>x.id===d.id);return old?{...d,ref:old.ref||''}:d})}
