@@ -397,7 +397,7 @@ input,select,textarea{background:#fff}
 <span class="ink-tag text-[10px] bg-[#A8D3E6]">🛍️ JR Tower Stellar Place (D6，限時主線)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍣 Toriton 壽司圓山店 (D2)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍜 札幌拉麵 輝風 (D2主線)</span>
-<span class="ink-tag text-[10px] bg-[#FFF3CF]">🐷 とんかつ檍豬扒飯 (D5午餐)／焼鳥鳥頂 (D5晚餐)</span>
+<span class="ink-tag text-[10px] bg-[#FFF3CF]">🐷 とんかつ檍豬扒飯 (D5午餐)／安安燒肉任食 (D5晚餐)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍛 忍者湯咖哩 (D1主線，Suage+後備)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🥩 平安夜燒肉 トトリ本店 全席禁煙 (D3，已訂19:30)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🌲 25號點燈團已訂 (D4 11:20–22:00)</span>
@@ -405,7 +405,7 @@ input,select,textarea{background:#fff}
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🎀 Otaru Kitty Cafe (D3)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🎄 聖誕晚餐已取消，25號跟點燈團 (D4)</span>
 </div>
-<p class="text-[10px] text-[#B65F53] pt-0.5">※ 優先清單已去重排入：德壽しんら亭24號已冇位，肉ます全席吸煙唔啱（Choi介意煙味），平安夜改トトリ本店（南5条西7丁目）全席禁煙、已訂19:30只訂座位單點避羊肉／內臟；拉麵只排D2輝風，山岡家24小時作後備；D5午餐改豬扒飯、晚餐燒鳥，同之前唔重複。</p>
+<p class="text-[10px] text-[#B65F53] pt-0.5">※ 優先清單已去重排入：德壽しんら亭24號已冇位，肉ます全席吸煙唔啱（Choi介意煙味），平安夜改トトリ本店（南5条西7丁目）全席禁煙、已訂19:30只訂座位單點避羊肉／內臟；拉麵只排D2輝風，山岡家24小時作後備；D4晚串燒焼鳥どん、D5午餐豬扒飯、晚餐安安燒肉任食。</p>
 </div>
 </div>
 <div class="flex items-center space-x-2 overflow-x-auto hide-scrollbar pb-1">
@@ -795,7 +795,7 @@ function copyText(txt,lbl='內容'){if(!txt)return;if(navigator.clipboard?.write
 function fbCopy(txt,lbl){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast(`✓ 已複製${lbl}`)}
 
 let liveRates={HKD:0.0510,TWD:0.2100,USD:0.0065},rateLastUpdatedText='',currentCurrency='HKD',currentFilterDay=1;
-const PLAN_VERSION='2026-12-24-tour-meeting-v31';
+const PLAN_VERSION='2026-12-24-yakitori-anan-v32';
 const defaultItineraryData=[
   {
     "day": 1,
@@ -1071,21 +1071,21 @@ const defaultItineraryData=[
       },
       {
         "id": "d4-3",
-        "time": "22:15後（可選）",
-        "title": "宵夜：薄野拉麵（山岡家24小時）",
-        "desc": "返到札幌如果肚餓，山岡家薄野店24小時營業，食碗細嘅就返酒店休息；唔餓就直接瞓，第二朝去動物園。",
-        "addr": "〒064-0805 北海道札幌市中央区南5条西4丁目7-6",
+        "time": "22:30–23:30",
+        "title": "晚餐串燒：焼鳥どん 札幌すすきの店（未訂）",
+        "desc": "點燈團22:00返札幌，搭地鐵去薄野食串燒。全席禁煙，星期五開到凌晨5點，22:30兩位網上可訂（未訂，要自己喺Tabelog訂；得27席，聖誕夜walk-in唔保證）。叫雞肉串、つくね、雞翼，避開內臟串。席料¥220＋お通し¥330／人。",
+        "addr": "〒064-0807 北海道札幌市中央区南七条西4 プラザ7.4浅井ビル 2F",
         "type": "food",
         "costJpy": 1000,
-        "tag": "可選",
-        "meta": "交通：步行／地鐵｜停留：約40分鐘"
+        "tag": "串燒晚餐（未訂）",
+        "meta": "交通：地鐵薄野站步行5分鐘｜訂位：Tabelog訂22:30兩位"
       }
     ]
   },
   {
     "day": 5,
     "date": "12/26 (週六)",
-    "theme": "圓山動物園 ➔ 豬扒飯午餐 ➔ 購物／AOAO ➔ 燒鳥晚餐 ➔ 執行李",
+    "theme": "圓山動物園 ➔ 豬扒飯午餐 ➔ 購物／AOAO ➔ 燒肉任食晚餐 ➔ 執行李",
     "planNote": "26號全日札幌市區，風雪勁都唔使趕JR。夜晚COCONO／Donki補美妝同執行李。",
     "spots": [
       {
@@ -1134,14 +1134,14 @@ const defaultItineraryData=[
       },
       {
         "id": "d5-6",
-        "time": "18:30–20:00",
-        "title": "晚餐：焼鳥 鳥頂 札幌駅前店（Tabelog 3.53）",
-        "desc": "AOAO後去札幌站食燒鳥，同之前湯咖哩／海鮮丼／壽司／拉麵／燒肉全部唔重複。全席禁煙，14:00–22:00，可網上訂位，建議訂18:30兩位（未訂，要自己喺Tabelog訂）。叫雞肉串、つくね、雞翼，避開內臟串（レバー／ハツ／砂肝）。預算約¥5,000／人。",
-        "addr": "〒060-0003 北海道札幌市中央区北三条西3-1-44 ヒューリックスクエア札幌 2F",
+        "time": "18:30–20:30",
+        "title": "晚餐：七輪焼肉 安安 札幌南3条店（任食，未訂）",
+        "desc": "日式燒肉任食2小時，全席禁煙，18:30兩位即時可訂（未訂，要自己喺Hot Pepper訂）。任食套餐：満腹¥2,860／安安¥3,630／DX¥4,620一位，推介安安コース。避開羊肉同內臟，食牛肉／豬肉／雞肉。22:00後落單加10%深夜費，18:30入座唔受影響。",
+        "addr": "〒060-0063 北海道札幌市中央区南三条西1-2-4",
         "type": "food",
-        "costJpy": 5000,
-        "tag": "燒鳥晚餐（未訂）",
-        "meta": "停留：90分鐘｜訂位：Tabelog網上訂18:30兩位"
+        "costJpy": 3630,
+        "tag": "燒肉任食（未訂）",
+        "meta": "停留：2小時｜訂位：Hot Pepper訂18:30兩位"
       },
       {
         "id": "d5-7",
