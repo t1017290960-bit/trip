@@ -397,7 +397,7 @@ input,select,textarea{background:#fff}
 <span class="ink-tag text-[10px] bg-[#A8D3E6]">🛍️ JR Tower Stellar Place (D6，限時主線)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍣 Toriton 壽司圓山店 (D2)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍜 札幌拉麵 輝風 (D2主線)</span>
-<span class="ink-tag text-[10px] bg-[#FFF3CF]">🐷 とんかつ檍豬扒飯 (D5午餐)／安安燒肉任食 (D5晚餐)</span>
+<span class="ink-tag text-[10px] bg-[#FFF3CF]">🐧 旭山企鵝 (D5)／安安燒肉任食 (D5晚餐19:30)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🍛 忍者湯咖哩 (D1主線，Suage+後備)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🥩 平安夜燒肉 トトリ本店 全席禁煙 (D3，已訂19:30)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🌲 25號點燈團已訂 (D4 11:20–22:00)</span>
@@ -405,7 +405,7 @@ input,select,textarea{background:#fff}
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🎀 Otaru Kitty Cafe (D3)</span>
 <span class="ink-tag text-[10px] bg-[#FFF3CF]">🎄 聖誕晚餐已取消，25號跟點燈團 (D4)</span>
 </div>
-<p class="text-[10px] text-[#B65F53] pt-0.5">※ 優先清單已去重排入：德壽しんら亭24號已冇位，肉ます全席吸煙唔啱（Choi介意煙味），平安夜改トトリ本店（南5条西7丁目）全席禁煙、已訂19:30只訂座位單點避羊肉／內臟；拉麵只排D2輝風，山岡家24小時作後備；D4晚串燒焼鳥どん、D5午餐豬扒飯、晚餐安安燒肉任食。</p>
+<p class="text-[10px] text-[#B65F53] pt-0.5">※ 優先清單已去重排入：德壽しんら亭24號已冇位，肉ます全席吸煙唔啱（Choi介意煙味），平安夜改トトリ本店（南5条西7丁目）全席禁煙、已訂19:30只訂座位單點避羊肉／內臟；拉麵只排D2輝風，山岡家24小時作後備；D4晚ばりきや拉麵、D5高速巴士自己去旭山睇11:00企鵝（中央巴士點對點團已滿）、下晝購物、晚餐安安燒肉任食19:30。</p>
 </div>
 </div>
 <div class="flex items-center space-x-2 overflow-x-auto hide-scrollbar pb-1">
@@ -446,7 +446,7 @@ input,select,textarea{background:#fff}
 <button onclick="setMapDay(2)" id="mapbtn-2" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D2 二條・圓山・購物</button>
 <button onclick="setMapDay(3)" id="mapbtn-3" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D3 小樽運河・堺町通</button>
 <button onclick="setMapDay(4)" id="mapbtn-4" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D4 富良野點燈團</button>
-<button onclick="setMapDay(5)" id="mapbtn-5" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D5 圓山動物園・市區購物</button>
+<button onclick="setMapDay(5)" id="mapbtn-5" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D5 旭山企鵝・安安晚餐</button>
 <button onclick="setMapDay(6)" id="mapbtn-6" class="ink-btn px-2.5 py-1.5 text-xs bg-white text-[#3E3A39] shrink-0">D6 札幌站・新千歲</button>
 </div>
 </div>
@@ -795,7 +795,7 @@ function copyText(txt,lbl='內容'){if(!txt)return;if(navigator.clipboard?.write
 function fbCopy(txt,lbl){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast(`✓ 已複製${lbl}`)}
 
 let liveRates={HKD:0.0510,TWD:0.2100,USD:0.0065},rateLastUpdatedText='',currentCurrency='HKD',currentFilterDay=1;
-const PLAN_VERSION='2026-12-24-yakitori-anan-v32';
+const PLAN_VERSION='2026-12-25-highwaybus-v37';
 const defaultItineraryData=[
   {
     "day": 1,
@@ -853,7 +853,7 @@ const defaultItineraryData=[
     "day": 2,
     "date": "12/23 (週三)",
     "theme": "二條市場 ➔ 北海道神宮 ➔ Toriton ➔ 購物 ➔ 輝風拉麵",
-    "planNote": "二條市場→神宮／圓山→Toriton→札幌Factory→狸小路／PARCO→薄野拉麵。圓山動物園23號休園，排26號。12/22晚預報：23號日間約4°C、夜晚約0°C落雨機會70%，傍晚購物盡量行地下街，路面濕滑慢慢行；同行者唔食海膽，海鮮丼同壽司分開叫。",
+    "planNote": "二條市場→神宮／圓山→Toriton→札幌Factory→狸小路／PARCO→薄野拉麵。12/22晚預報：23號日間約4°C、夜晚約0°C落雨機會70%，傍晚購物盡量行地下街，路面濕滑慢慢行；同行者唔食海膽，海鮮丼同壽司分開叫。",
     "spots": [
       {
         "id": "d2-1",
@@ -1071,81 +1071,59 @@ const defaultItineraryData=[
       },
       {
         "id": "d4-3",
-        "time": "22:30–23:30",
-        "title": "晚餐串燒：焼鳥どん 札幌すすきの店（未訂）",
-        "desc": "點燈團22:00返札幌，搭地鐵去薄野食串燒。全席禁煙，星期五開到凌晨5點，22:30兩位網上可訂（未訂，要自己喺Tabelog訂；得27席，聖誕夜walk-in唔保證）。叫雞肉串、つくね、雞翼，避開內臟串。席料¥220＋お通し¥330／人。",
-        "addr": "〒064-0807 北海道札幌市中央区南七条西4 プラザ7.4浅井ビル 2F",
+        "time": "22:15–23:30",
+        "title": "晚餐拉麵：ばりきや 札幌駅店",
+        "desc": "點燈團22:00返札幌站，行2分鐘去札幌站高架下ばりきや食博多豚骨拉麵，唔同23號輝風重複。全席禁煙，星期五開到23:30、最後落單23:00。walk-in。",
+        "addr": "〒060-0004 北海道札幌市中央区北四条西5-1 アスティ45ビル 2F",
         "type": "food",
         "costJpy": 1000,
-        "tag": "串燒晚餐（未訂）",
-        "meta": "交通：地鐵薄野站步行5分鐘｜訂位：Tabelog訂22:30兩位"
+        "tag": "串燒晚餐",
+        "meta": "交通：札幌站步行3分鐘｜walk-in"
       }
     ]
   },
   {
     "day": 5,
     "date": "12/26 (週六)",
-    "theme": "圓山動物園 ➔ 豬扒飯午餐 ➔ 購物／AOAO ➔ 燒肉任食晚餐 ➔ 執行李",
-    "planNote": "26號全日札幌市區，風雪勁都唔使趕JR。夜晚COCONO／Donki補美妝同執行李。",
+    "theme": "高速巴士旭山動物園 ➔ 企鵝出巡11:00 ➔ 下晝購物 ➔ 安安燒肉任食 ➔ 執行李",
+    "planNote": "26號中央巴士點對點團已滿，改高速あさひかわ号自己去：06:20酒店出發，07:00札幌站前②號月台上車，唔使訂位先到先得，提早20分鐘排隊。窗口07:30先開、今日團車22:00先返，唔好去窗口買飛，直接上車拍IC／信用卡（上落車各拍一次）¥2,500／程。旭川站6號月台09:40巴士41番去動物園，嗰程現金¥670、唔收Suica，備定散紙同千円紙。11:00企鵝出巡（12月20號已開始），11:40巴士走，約15:25返札幌，下晝購物，19:30安安，之後Donki補貨執行李。大雪出發前06:00查高速巴士運行，停駛就取消旭山改市內購物，唔好硬去。",
     "spots": [
       {
         "id": "d5-1",
-        "time": "09:30–11:15",
-        "title": "札幌市圓山動物園",
-        "desc": "冬季9:30–16:00、最後入園15:30，成人¥800。酒店搭地鐵去圓山公園站；12/20預報26日-4/-12°C、落雪約70%、風速約22km/h，係全程風雪最勁一日，唔好步行15分鐘，喺站直結圓山巴士總站4號乘車處搭JR巴士円15／円16約5分鐘去圓山動物園西門（或くらまる号去正門）。園內以室內館串連：北極熊館水底隧道、亞洲象館室內池、北海道野生動物館，戶外雪豹等快睇，11:15離開去大通食豬扒飯午餐；26朝再按最新預報決定縮短戶外段。留意：動物園每月第2、4個星期三休園，所以12月23日（D2）唔開，先排26日。諏訪神社蕾絲御守改做有空檔先去嘅可選，唔好為咗佢趕行程。",
-        "addr": "〒064-0959 北海道札幌市中央区宮ヶ丘3-1",
+        "time": "06:20–15:25",
+        "title": "高速巴士自己去：旭山動物園（企鵝出巡11:00）",
+        "desc": "06:20酒店出發去札幌站前②號月台（日本生命札幌ビル前），06:40前排隊，07:00高速あさひかわ号，冬期約2小時25分，09:25到旭川站前。唔使訂位，上車拍IC／信用卡、下車再拍，¥2,500／程（窗口07:30先開，買唔切來回券¥4,700，唔好等）。旭川站6號月台09:40巴士41番，現金¥670（唔收Suica），10:22到旭山動物園，入園¥1,000，10:30開園即入去企鵝館方向霸位，11:00企鵝出巡。睇完11:40巴士41番返旭川站12:27，轉約13:00高速巴士，約15:25返札幌。每人約¥7,340（高速來回¥5,000＋市內巴士¥1,340＋入園¥1,000）。26號大雪強風，06:00查運行，停駛取消改市內購物。",
+        "addr": "北海道旭川市東旭川町倉沼",
         "type": "view",
-        "costJpy": 800,
-        "tag": "新增主線",
-        "meta": "交通：地鐵＋巴士入園｜停留：約105分鐘｜11:15硬性離園"
-      },
-      {
-        "id": "d5-3",
-        "time": "12:00–13:00",
-        "title": "午餐：とんかつ檍 札幌大通店（Tabelog 3.51）",
-        "desc": "動物園後去大通食豬扒飯，取代信玄拉麵避免同23號拉麵重複。全席禁煙，11:00–15:00。叫上ロースかつ定食（200g，約¥1,760）先蘸鹽食，唔好叫かつカレー同湯咖哩重複；怕肥就ひれかつ定食（170g，約¥2,090）。星期六午市可能排隊，超過30分鐘改ル・トロワ7F成さわ（3.32）。",
-        "addr": "〒060-0061 北海道札幌市中央区南一条西5-5-1",
-        "type": "food",
-        "costJpy": 2000,
-        "tag": "豬扒飯主線",
-        "meta": "停留：60分鐘｜排隊上限30分鐘｜13:15硬性出發"
-      },
-      {
-        "id": "d5-4",
-        "time": "13:15–15:15",
-        "title": "購物：PARCO／狸小路／地下街／Montbell",
-        "desc": "豬扒飯午餐後大通購物圈：Sapporo PARCO（Loft／Plaza美妝）、狸小路商店街（藥妝、手信）、Pole Town／Aurora Town地下街（避雪行去薄野）、Montbell大通店。美妝清單專櫃貨買到就唔使27號朝趕。",
-        "addr": "札幌市中央区南1条西3丁目（PARCO）",
-        "type": "shop",
-        "costJpy": 0,
-        "tag": "購物主線",
-        "meta": "交通：地鐵大通站，地下街直通薄野｜停留：約2小時"
+        "costJpy": 7340,
+        "tag": "企鵝出巡",
+        "meta": "高速巴士＋市內巴士＋入園約¥7,340／人｜市內巴士現金¥670唔收Suica"
       },
       {
         "id": "d5-5",
-        "time": "15:30–17:00",
-        "title": "AOAO SAPPORO 都市水族館",
-        "desc": "moyuk札幌4–6F，10:00–22:00、最後入館21:00，成人約¥2,200。室內避風雪，睇完去COCONO補購物。",
-        "addr": "〒060-0062 北海道札幌市中央区南2条西3丁目20 moyuk SAPPORO 4–6F",
-        "type": "view",
-        "costJpy": 2200,
-        "tag": "主線",
-        "meta": "交通：地鐵大通／薄野站步行｜停留：約90分鐘"
+        "time": "15:25–19:00",
+        "title": "下晝購物：Montbell大通／PARCO／狸小路",
+        "desc": "約15:25返札幌站，先食遲午餐再購物，補返之前刪走嘅Montbell大通同PARCO，唔好買到忘形，19:00前去安安。雪大行路慢，預留時間。",
+        "addr": "札幌市中央区大通・薄野一帶",
+        "type": "shop",
+        "costJpy": 0,
+        "tag": "購物",
+        "meta": "19:00前離開去安安"
       },
       {
         "id": "d5-6",
-        "time": "18:30–20:30",
+        "time": "19:30–21:30",
         "title": "晚餐：七輪焼肉 安安 札幌南3条店（任食，未訂）",
-        "desc": "日式燒肉任食2小時，全席禁煙，18:30兩位即時可訂（未訂，要自己喺Hot Pepper訂）。任食套餐：満腹¥2,860／安安¥3,630／DX¥4,620一位，推介安安コース。避開羊肉同內臟，食牛肉／豬肉／雞肉。22:00後落單加10%深夜費，18:30入座唔受影響。",
+        "desc": "下晝購物後19:30入座。日式燒肉任食2小時，全席禁煙，未訂，自己打電話011-251-5529或walk-in。任食套餐：満腹¥2,860／安安¥3,630／DX¥4,620一位，推介安安コース。避開羊肉同內臟，食牛肉／豬肉／雞肉。22:00後落單加10%深夜費，19:30入座唔受影響。",
         "addr": "〒060-0063 北海道札幌市中央区南三条西1-2-4",
         "type": "food",
         "costJpy": 3630,
         "tag": "燒肉任食（未訂）",
-        "meta": "停留：2小時｜訂位：Hot Pepper訂18:30兩位"
+        "meta": "停留：2小時｜19:30入座，電話011-251-5529或walk-in"
       },
       {
         "id": "d5-7",
-        "time": "20:15–21:30",
+        "time": "21:30–22:30",
         "title": "Donki 補購物 ＋ 回酒店執行李",
         "desc": "晚餐後返薄野Donki補美妝／手信，回酒店執行李、整理退稅單據。唔好買到太夜，27號朝要退房。",
         "addr": "札幌市中央区薄野一帶",
@@ -1900,10 +1878,10 @@ const defaultBookings=[
   },
   {
     "id": "bk-3",
-    "label": "🛍️ 12/26 圓山動物園＋市區購物／AOAO",
+    "label": "🐧 12/26 高速巴士旭山企鵝11:00＋安安晚餐（中央巴士團已滿）",
     "ref": "",
-    "time": "12/26 09:30動物園，之後豬扒飯／購物／AOAO／燒鳥晚餐",
-    "note": "唔使訂位；AOAO可即場買飛"
+    "time": "12/26 06:20酒店出發、07:00高速巴士，19:30安安晚餐",
+    "note": "唔使訂位先到先得，06:40前札幌站前②號月台排隊；上車拍IC／信用卡，市內巴士現金¥670唔收Suica"
   },
   {
     "id": "bk-4",
@@ -1963,8 +1941,7 @@ const realMapSpots=[
   {id:'m-canal',day:3,cat:'view',name:'🕯️ 小樽運河（淺草橋煤氣燈點燈）',lat:43.1977,lng:141.0017,addr:'〒047-0007 小樽市港町5',note:'D3 午餐後運河倉庫街，15:50睇藍調煤氣燈，17:05去小樽站'},
   {id:'m-totori',day:3,cat:'food',name:'🥩 トトリ本店（全席禁煙，已訂）',lat:43.0532,lng:141.3487,addr:'〒064-0805 札幌市中央区南5条西7丁目4',note:'D3 19:30已訂2位禁煙席；只訂座位單點避羊肉／內臟；電話011-531-5893'},
   
-  {id:'m-zoo',day:5,cat:'view',name:'🐻‍❄️ 札幌市圓山動物園',lat:43.0519,lng:141.3086,addr:'〒064-0959 札幌市中央区宮ヶ丘3-1',note:'D5 09:30–11:15；冬季9:30–16:00，成人¥800，12/23休園'},
-  {id:'m-suwa',day:5,cat:'view',name:'⛩️ 札幌諏訪神社',lat:43.0756,lng:141.3565,addr:'〒065-0012 札幌市東区北12条東1丁目1-10',note:'D5 可選；社務所9:00–17:00，蕾絲御守約¥1,000'},
+    {id:'m-suwa',day:5,cat:'view',name:'⛩️ 札幌諏訪神社',lat:43.0756,lng:141.3565,addr:'〒065-0012 札幌市東区北12条東1丁目1-10',note:'D5 可選；社務所9:00–17:00，蕾絲御守約¥1,000'},
   {id:'m-redbrick',day:5,cat:'view',name:'🧱 北海道廳舊本廳舍（紅磚廳舍）',lat:43.0639,lng:141.3478,addr:'〒060-0003 札幌市中央区北3条西6丁目1',note:'D5 11:30；8:45–21:00'},
   {id:'m-humanmade',day:5,cat:'shop',name:'👕 HUMAN MADE SAPPORO（可選）',lat:43.0569,lng:141.3532,addr:'札幌市中央区南3条西3丁目16-2 THE KNOT SAPPORO 1F',note:'D5 購物順路可選；11:00–19:00'},
   {id:'m-baristart',day:5,cat:'food',name:'☕ BARISTART COFFEE（可選）',lat:43.0565,lng:141.3508,addr:'札幌市中央区南3条西5丁目14 三条美松ビル2F',note:'D5 購物中途可選；10:00–18:00，臨時店位置出發前再確認'},
