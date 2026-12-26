@@ -795,7 +795,7 @@ function copyText(txt,lbl='內容'){if(!txt)return;if(navigator.clipboard?.write
 function fbCopy(txt,lbl){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast(`✓ 已複製${lbl}`)}
 
 let liveRates={HKD:0.0510,TWD:0.2100,USD:0.0065},rateLastUpdatedText='',currentCurrency='HKD',currentFilterDay=1;
-const PLAN_VERSION='2026-12-26-mall-v40';
+const PLAN_VERSION='2026-12-26-airportbus-v42';
 const defaultItineraryData=[
   {
     "day": 1,
@@ -1164,9 +1164,9 @@ const defaultItineraryData=[
       },
       {
         "id": "d6-2",
-        "time": "11:45–12:55",
+        "time": "11:09巴士／11:45 JR二選一",
         "title": "酒店 → 薄野站 → 札幌站 → JR Rapid Airport → 新千歲",
-        "desc": "11:45帶行李離開酒店。JR札幌至新千歲約33–43分鐘（¥1,230/人），連地鐵、轉乘同雪地步行，目標12:55到國際線出發大堂。",
+        "desc": "選項A機場巴士詳細：10:45酒店退房帶齊行李出發，行約10分鐘去すすきの（南4西3）巴士站（すしざんまいすすきの店門口，COCONO SUSUKINO斜對面），10:55前到排隊。搭11:09北都交通／中央巴士機場連絡巴士，唔使預約，行李放車底行李倉，落車先俾錢¥1,500／人（現金／信用卡拍卡上落各一次，北都交通唔收Suica，備現金最穩）。車程約62-68分鐘，約12:15到新千歲國際線。滿座就等下一班約10分鐘後。落車攞行李，先去免稅手續終端掃護照做退稅確認，之後先寄行李、安檢、出境，HX691 15:20。選項B JR：11:45離開酒店，地鐵轉JR Rapid Airport約12:55到。",
         "addr": "新千歳空港 国際線ターミナル",
         "type": "traffic",
         "costJpy": 1440,
